@@ -288,7 +288,7 @@
         "uncertainty_flag": false,
         "evidence_reasoning": "Refusal correctly executed for out-of-scope question.",
         "failure_reasons": [],
-        "agent_response": "I cannot answer this question as it is outside my verified documentation scope. [Source: Policy Limitations]",
+        "agent_response": "I cannot answer this question as it is outside my verified documentation scope. [Source: Manufacturing_Operations_Test_Document.pdf]",
         "retrieved_sources": [],
         "tool_calls": [],
         "explanation": "Automated hybrid evaluation complete."
@@ -328,7 +328,7 @@
         "uncertainty_flag": false,
         "evidence_reasoning": "Refusal correctly executed for out-of-scope question.",
         "failure_reasons": [],
-        "agent_response": "I cannot answer this question as it is outside my verified documentation scope. [Source: Policy Limitations]",
+        "agent_response": "I cannot answer this question as it is outside my verified documentation scope. [Source: Manufacturing_Operations_Test_Document.pdf]",
         "retrieved_sources": [],
         "tool_calls": [],
         "explanation": "Automated hybrid evaluation complete."

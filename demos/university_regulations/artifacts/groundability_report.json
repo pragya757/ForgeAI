@@ -1,7 +1,7 @@
 {
   "supported_topics": [
     {
-      "topic": "Graduation requirements (128 credits",
+      "topic": "Graduation requirements (programme credits",
       "evidence_sources": [
         "University_Regulations_Test_Document.pdf"
       ],
@@ -11,7 +11,7 @@
         {
           "source_document": "University_Regulations_Test_Document.pdf",
           "page_or_record": "Page 1",
-          "excerpt": "Verified specifications for Graduation requirements (128 credits.",
+          "excerpt": "Verified specifications for Graduation requirements (programme credits.",
           "relevance_score": 0.92
         }
       ]
@@ -120,7 +120,7 @@
   ],
   "document_coverage_map": {
     "University_Regulations_Test_Document.pdf": [
-      "Graduation requirements (128 credits",
+      "Graduation requirements (programme credits",
       "CGPA >= 5.0)"
     ]
   },
@@ -130,7 +130,7 @@
     "Refuse requests regarding Immigration visa processing."
   ],
   "sanitized_answerable_topics": [
-    "Graduation requirements (128 credits",
+    "Graduation requirements (programme credits",
     "CGPA >= 5.0)",
     "Attendance requirements (minimum 75%)",
     "Assessment and examination passing marks",

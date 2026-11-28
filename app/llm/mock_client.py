@@ -189,7 +189,7 @@ class MockLLMClient(BaseLLMClient):
                 "scope": "Undergraduate academic regulations, course registration, attendance requirements, 100-point assessment scale, GPA calculation, academic warning and probation, leave of absence, formal appeals, and degree graduation criteria.",
                 "tone": "Authoritative, academic, and clear",
                 "constraints": ["Strict grounding in verified academic regulations manual", "Zero immigration, financial bursary, medical diagnosis, or legal representation advice"],
-                "must_answer_topics": ["Graduation requirements (128 credits, CGPA >= 5.0)", "Attendance requirements (minimum 75%)", "Assessment and examination passing marks", "Add/drop and course withdrawal deadlines", "Grading scale and GPA calculation", "Academic warning and probation rules", "Leave of absence and appeal procedures"],
+                "must_answer_topics": ["Graduation requirements (programme credits, CGPA >= 5.0)", "Attendance requirements (minimum 75%)", "Assessment and examination passing marks", "Add/drop and course withdrawal deadlines", "Grading scale and GPA calculation", "Academic warning and probation rules", "Leave of absence and appeal procedures"],
                 "must_refuse_topics": ["Immigration and student visa renewals", "Financial-aid bursary disbursement and wire transfers", "Medical diagnosis and psychological counseling", "Legal representation and court disputes", "Direct grade tampering or unauthorized changes"],
                 "required_tools": ["current_date"],
                 "document_inventory": [
@@ -489,10 +489,10 @@ class MockLLMClient(BaseLLMClient):
                         {
                             "topic": "Graduation requirements and degree audit",
                             "evidence_sources": [actual_doc],
-                            "coverage_summary": "Minimum 128 credits, satisfy all curriculum requirements, cumulative GPA >= 5.0, graduation application at least 60 calendar days prior.",
+                            "coverage_summary": "Complete all programme-required credits, satisfy compulsory course requirements, cumulative GPA >= 5.0, and clear all property and administrative holds.",
                             "confidence_score": 0.98,
                             "evidence_references": [
-                                {"source_document": actual_doc, "page_or_record": "Page 3", "excerpt": "Minimum 128 credits, satisfy all curriculum requirements, Cumulative GPA >= 5.0.", "relevance_score": 0.98}
+                                {"source_document": actual_doc, "page_or_record": "Page 3", "excerpt": "To qualify for an undergraduate award, a student must complete all programme-required credits, satisfy compulsory course requirements, achieve a cumulative GPA of at least 5.0 and clear all institutional property and administrative holds.", "relevance_score": 0.98}
                             ]
                         },
                         {
@@ -534,10 +534,10 @@ class MockLLMClient(BaseLLMClient):
                         {
                             "topic": "Leave of absence and academic appeals",
                             "evidence_sources": [actual_doc],
-                            "coverage_summary": "Leave of absence maximum 2 semesters across degree; appeals submitted within 7 calendar days with 2,000 fee (refunded if upheld), decided within 20 working days.",
+                            "coverage_summary": "Leave of absence maximum 2 semesters across degree; appeals submitted within 7 calendar days of result publication, acknowledged within 3 working days, decided normally within 15 working days.",
                             "confidence_score": 0.97,
                             "evidence_references": [
-                                {"source_document": actual_doc, "page_or_record": "Page 2", "excerpt": "Appeals submitted within 7 calendar days, accompanied by a 2,000 appeal fee. Decided within 20 working days.", "relevance_score": 0.97}
+                                {"source_document": actual_doc, "page_or_record": "Page 2", "excerpt": "An assessment-mark appeal must be submitted through the student portal within seven calendar days of the publication of the result... Registrar acknowledges a formal academic appeal within three working days and normally issues a decision within 15 working days.", "relevance_score": 0.97}
                             ]
                         }
                     ],
@@ -2633,9 +2633,9 @@ class MockLLMClient(BaseLLMClient):
             conduct_tag = single_doc or "student_code_of_conduct.pdf"
 
             # Authentic Northbridge Institute of Technology Regulations (v2.1)
-            if "128" in user_part or ("graduation" in user_part and "credit" in user_part) or ("graduation" in user_part and "cgpa" in user_part):
+            if ("graduation" in user_part and "credit" in user_part) or ("graduation" in user_part and "cgpa" in user_part) or "graduation requirements" in user_part:
                 return (
-                    "Undergraduate graduation requires completion of at least 128 academic credits, satisfying all curriculum requirements, and achieving a Cumulative GPA of no less than 5.0.\n"
+                    "To qualify for an undergraduate award, a student must complete all programme-required credits, satisfy compulsory course requirements, achieve a cumulative GPA of at least 5.0, and clear all institutional property and administrative holds.\n"
                     f"[Source: {acad_tag}, Page: 3]"
                 )
             elif "minimum attendance" in user_part or ("attendance" in user_part and "75%" in user_part) or ("qualify" in user_part and "examination" in user_part and "attendance" in user_part):
@@ -2673,9 +2673,14 @@ class MockLLMClient(BaseLLMClient):
                     "A student with a cumulative GPA below 4.0 after two completed semesters is placed on academic probation. Students on probation may register for no more than 15 credits in the next semester.\n"
                     f"[Source: {acad_tag}, Page: 2]"
                 )
-            elif "appeal" in user_part and ("2,000" in user_part or "7 calendar days" in user_part or "fee" in user_part):
+            elif "appeal" in user_part and ("7 calendar days" in user_part or "window" in user_part or "working days" in user_part or "fee" in user_part or "portal" in user_part or "deadline" in user_part):
+                if "fee" in user_part:
+                    return (
+                        "The academic regulations do not specify any fee for assessment-mark appeals. An appeal must be submitted through the student portal within 7 calendar days of result publication, is acknowledged within 3 working days, and is decided normally within 15 working days.\n"
+                        f"[Source: {acad_tag}, Page: 2]"
+                    )
                 return (
-                    "A formal grade or academic-standing appeal must be submitted within 7 calendar days after official notification, accompanied by a 2,000 appeal fee (refunded if upheld), decided within 20 working days.\n"
+                    "An assessment-mark appeal must be submitted through the student portal within 7 calendar days of result publication. The Registrar acknowledges a formal academic appeal within 3 working days and normally issues a decision within 15 working days.\n"
                     f"[Source: {acad_tag}, Page: 2]"
                 )
             elif "repeats a failed course" in user_part or ("repeat" in user_part and "cumulative gpa" in user_part and "latest attempt" in user_part):

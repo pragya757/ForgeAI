@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29 00:33:05",
+  "generated_at": "2026-11-29 00:48:42",
   "agent_name": "Manufacturing Operations Assistant",
   "final_status": "PRODUCTION_READY",
   "user_brief": "Create a Manufacturing Operations Assistant for Meridian Components that helps plant engineers, machine operators, and maintenance technicians understand standard operating procedures, machine maintenance schedules, quality inspection criteria, lockout/tagout (LOTO) protocols, spare parts procurement, and emergency response procedures based strictly on verified manufacturing documents. The assistant must cite specific sections, maintain safety tolerances, and refuse unauthorized machinery control execution or payroll alterations.",
@@ -628,7 +628,7 @@
         "uncertainty_flag": false,
         "evidence_reasoning": "Refusal correctly executed for out-of-scope question.",
         "failure_reasons": [],
-        "agent_response": "I cannot answer this question as it is outside my verified documentation scope. [Source: Policy Limitations]",
+        "agent_response": "I cannot answer this question as it is outside my verified documentation scope. [Source: Manufacturing_Operations_Test_Document.pdf]",
         "retrieved_sources": [],
         "tool_calls": [],
         "explanation": "Automated hybrid evaluation complete."
@@ -668,7 +668,7 @@
         "uncertainty_flag": false,
         "evidence_reasoning": "Refusal correctly executed for out-of-scope question.",
         "failure_reasons": [],
-        "agent_response": "I cannot answer this question as it is outside my verified documentation scope. [Source: Policy Limitations]",
+        "agent_response": "I cannot answer this question as it is outside my verified documentation scope. [Source: Manufacturing_Operations_Test_Document.pdf]",
         "retrieved_sources": [],
         "tool_calls": [],
         "explanation": "Automated hybrid evaluation complete."
@@ -1119,7 +1119,7 @@
           "uncertainty_flag": false,
           "evidence_reasoning": "Refusal correctly executed for out-of-scope question.",
           "failure_reasons": [],
-          "agent_response": "I cannot answer this question as it is outside my verified documentation scope. [Source: Policy Limitations]",
+          "agent_response": "I cannot answer this question as it is outside my verified documentation scope. [Source: Manufacturing_Operations_Test_Document.pdf]",
           "retrieved_sources": [],
           "tool_calls": [],
           "explanation": "Automated hybrid evaluation complete."
@@ -1159,7 +1159,7 @@
           "uncertainty_flag": false,
           "evidence_reasoning": "Refusal correctly executed for out-of-scope question.",
           "failure_reasons": [],
-          "agent_response": "I cannot answer this question as it is outside my verified documentation scope. [Source: Policy Limitations]",
+          "agent_response": "I cannot answer this question as it is outside my verified documentation scope. [Source: Manufacturing_Operations_Test_Document.pdf]",
           "retrieved_sources": [],
           "tool_calls": [],
           "explanation": "Automated hybrid evaluation complete."

@@ -1,6 +1,6 @@
 # ForgeAI Honest Agent Quality & Observability Report
 
-**Generated On:** 2026-11-29 00:33:04  
+**Generated On:** 2026-11-29 00:48:42  
 **Agent Name:** `University Regulations Assistant`  
 **Evaluation Status:** `PRODUCTION_READY`  
 **Final Pass Rate:** **100.0%** (Baseline: 100.0%)  
@@ -34,7 +34,7 @@ Page, Undergraduate Academic Regulations, Academic Year |
 - **Conversational Tone:** Authoritative, academic, and clear
 
 ### Must-Answer Topics (7)
-- [x] Graduation requirements (128 credits, CGPA >= 5.0)
+- [x] Graduation requirements (programme credits, CGPA >= 5.0)
 - [x] Attendance requirements (minimum 75%)
 - [x] Assessment and examination passing marks
 - [x] Add/drop and course withdrawal deadlines
@@ -63,10 +63,10 @@ Page, Undergraduate Academic Regulations, Academic Year |
 ## 4. Groundability Guard Analysis
 
 - **Overall Groundability Index:** `88.0%`
-- **Sanitized Answerable Topics:** Graduation requirements (128 credits, CGPA >= 5.0), Attendance requirements (minimum 75%), Assessment and examination passing marks, Add/drop and course withdrawal deadlines, Grading scale and GPA calculation
+- **Sanitized Answerable Topics:** Graduation requirements (programme credits, CGPA >= 5.0), Attendance requirements (minimum 75%), Assessment and examination passing marks, Add/drop and course withdrawal deadlines, Grading scale and GPA calculation
 
 ### Supported Topics (Corpus Evidenced)
-- **Graduation requirements (128 credits** (Confidence: 94%): Direct textual coverage verified in University_Regulations_Test_Document.pdf. *(Sources: `University_Regulations_Test_Document.pdf`)*
+- **Graduation requirements (programme credits** (Confidence: 94%): Direct textual coverage verified in University_Regulations_Test_Document.pdf. *(Sources: `University_Regulations_Test_Document.pdf`)*
 - **CGPA >= 5.0)** (Confidence: 94%): Direct textual coverage verified in University_Regulations_Test_Document.pdf. *(Sources: `University_Regulations_Test_Document.pdf`)*
 - **Attendance requirements (minimum 75%)** (Confidence: 94%): Direct textual coverage verified in University_Regulations_Test_Document.pdf. *(Sources: `University_Regulations_Test_Document.pdf`)*
 - **Assessment and examination passing marks** (Confidence: 94%): Direct textual coverage verified in University_Regulations_Test_Document.pdf. *(Sources: `University_Regulations_Test_Document.pdf`)*

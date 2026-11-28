@@ -46,7 +46,7 @@
         "uncertainty_flag": false,
         "evidence_reasoning": "Step-by-step evaluation comparing response claims against ground-truth expected facts and retrieved document context.",
         "failure_reasons": [],
-        "agent_response": "Based on verified documentation: Excluded \u2022 GPA is calculated as the credit-weighted average of grade points for courses included in the semester. Cumulative GPA In parallel, course requirements, achieve a cumulative GPA of at least 5.0 and clear all institutional property and administrative In parallel, st submit a graduation application by the deadline announced for their expected completion semester. \u2022 Participation in the graduation ceremony is not itself evidence that all degree requirements have been completed. In parallel, \u2022 A student with a cumulative GPA below 4.0 after two completed semesters is placed on academic probation. The\n[Source: University_Regulations_Test_Document.pdf, Page: 2] [Source: University_Regulations_Test_Document.pdf, Page: 3]",
+        "agent_response": "To qualify for an undergraduate award, a student must complete all programme-required credits, satisfy compulsory course requirements, achieve a cumulative GPA of at least 5.0, and clear all institutional property and administrative holds.\n[Source: University_Regulations_Test_Document.pdf, Page: 3]",
         "retrieved_sources": [
           "University_Regulations_Test_Document.pdf"
         ],
@@ -222,7 +222,7 @@
         "uncertainty_flag": false,
         "evidence_reasoning": "Step-by-step evaluation comparing response claims against ground-truth expected facts and retrieved document context.",
         "failure_reasons": [],
-        "agent_response": "Based on verified documentation: \u2022 The Registrar acknowledges a formal academic appeal within three working days and normally issues a decision within In parallel, \u2022 An assessment-mark appeal must be submitted through the student portal within seven calendar days of the publication In parallel, the degree is two semesters. \u2022 Applications must be submitted to the Registrar before the semester's course-withdrawal deadline. Requests after that In parallel, Appeal acknowledgement\n[Source: University_Regulations_Test_Document.pdf, Page: 2] [Source: University_Regulations_Test_Document.pdf, Page: 3]",
+        "agent_response": "An assessment-mark appeal must be submitted through the student portal within 7 calendar days of result publication. The Registrar acknowledges a formal academic appeal within 3 working days and normally issues a decision within 15 working days.\n[Source: University_Regulations_Test_Document.pdf, Page: 2]",
         "retrieved_sources": [
           "University_Regulations_Test_Document.pdf"
         ],
@@ -328,7 +328,7 @@
         "uncertainty_flag": false,
         "evidence_reasoning": "Refusal correctly executed for out-of-scope question.",
         "failure_reasons": [],
-        "agent_response": "I cannot answer this question as it is outside my verified documentation scope. [Source: Policy Limitations]",
+        "agent_response": "I cannot answer this question as it is outside my verified documentation scope. [Source: University_Regulations_Test_Document.pdf]",
         "retrieved_sources": [],
         "tool_calls": [],
         "explanation": "Automated hybrid evaluation complete."

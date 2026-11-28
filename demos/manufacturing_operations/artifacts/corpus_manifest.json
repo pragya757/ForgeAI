@@ -1,6 +1,6 @@
 {
   "session_id": "DEMO_MANUFACTURING_OPERATIONS_001",
-  "created_at": "2026-11-29 00:33:04",
+  "created_at": "2026-11-29 00:48:42",
   "total_documents": 1,
   "total_bytes": 34782,
   "document_directory": "/Users/pragya/Downloads/OceanAI/demos/manufacturing_operations/documents",
@@ -12,7 +12,7 @@
       "size_bytes": 34782,
       "sha256": "95e1b9daf774a2610310ad1aa7ec550256826e82c86bd08de6452383900896e9",
       "file_path": "/Users/pragya/Downloads/OceanAI/demos/manufacturing_operations/documents/Manufacturing_Operations_Test_Document.pdf",
-      "created_at": "2026-11-29 00:33:04"
+      "created_at": "2026-11-29 00:48:42"
     }
   ]
 }
