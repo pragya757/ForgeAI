@@ -1,11 +1,22 @@
 import os
-os.environ.setdefault("HF_HUB_OFFLINE", "1")
-os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+import hashlib
 import numpy as np
 from typing import List
 
+# Only enforce offline mode if explicitly requested by the environment
+if os.getenv("OFFLINE_MODE", "0").lower() in ("1", "true"):
+    os.environ.setdefault("HF_HUB_OFFLINE", "1")
+    os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+
+# Standard conversational stop words that dilute query-document matching
+RETRIEVAL_STOPWORDS = {
+    "what", "is", "the", "for", "each", "a", "an", "and", "or", "in", "on", "at",
+    "to", "of", "by", "with", "from", "does", "do", "are", "can", "you", "how",
+    "much", "which", "when", "where", "please", "tell", "me", "about"
+}
+
 class EmbeddingModel:
-    """Wrapper around SentenceTransformer with macOS thread safety and fallback."""
+    """Wrapper around SentenceTransformer with macOS thread safety and robust deterministic fallback."""
 
     def __init__(self, model_name: str = "all-MiniLM-L6-v2"):
         self.model_name = model_name
@@ -26,7 +37,7 @@ class EmbeddingModel:
                     self._dim = self._model.get_sentence_embedding_dimension()
                 else:
                     self._dim = 384
-            except Exception as e:
+            except Exception:
                 # Deterministic fallback
                 self._model = "fallback"
                 self._dim = 384
@@ -55,14 +66,27 @@ class EmbeddingModel:
             except Exception:
                 pass
 
-        # Deterministic feature hashing fallback
+        # Robust, deterministic MD5-based feature hashing fallback
         vectors = []
         for t in texts:
             vec = np.zeros(self.dimension, dtype=np.float32)
-            words = t.lower().split()
+            # Tokenize, strip punctuation and filter conversational stopwords
+            raw_words = [w.strip("?,.:;!\"'()[]{}").lower() for w in t.split()]
+            words = [w for w in raw_words if len(w) > 1 and w not in RETRIEVAL_STOPWORDS]
+
+            # 1. Unigram word hashing with MD5 (reproducible across processes and seeds)
             for w in words:
-                h = abs(hash(w)) % self.dimension
-                vec[h] += 1.0
+                h = int(hashlib.md5(w.encode("utf-8")).hexdigest(), 16) % self.dimension
+                vec[h] += 2.0
+
+            # 2. Character trigram hashing for morphological and partial matching
+            clean_text = " ".join(words)
+            if len(clean_text) >= 3:
+                for i in range(len(clean_text) - 2):
+                    tri = clean_text[i:i+3]
+                    h_tri = int(hashlib.md5(tri.encode("utf-8")).hexdigest(), 16) % self.dimension
+                    vec[h_tri] += 0.5
+
             norm = np.linalg.norm(vec)
             if norm > 0:
                 vec /= norm
