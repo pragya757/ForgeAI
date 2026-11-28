@@ -1,1 +1,117 @@
-[]
+[
+  {
+    "iteration_number": 1,
+    "previous_score": 0.8095,
+    "failed_test_ids": [
+      "TC-007",
+      "TC-017",
+      "TC-019",
+      "TC-021"
+    ],
+    "failure_categories": [
+      "retrieval_miss"
+    ],
+    "identified_root_causes": "Retrieval coverage insufficient for tests ['TC-007', 'TC-017', 'TC-019', 'TC-021']",
+    "changes_applied": [
+      {
+        "target": "top_k",
+        "field": "top_k",
+        "previous_value": 2,
+        "new_value": 3,
+        "delta": 1,
+        "reason": "Broaden retrieval top_k for missed tests: ['TC-007', 'TC-017', 'TC-019', 'TC-021']",
+        "affected_tests": [
+          "TC-007",
+          "TC-017",
+          "TC-019",
+          "TC-021"
+        ]
+      },
+      {
+        "target": "similarity_threshold",
+        "field": "similarity_threshold",
+        "previous_value": 0.55,
+        "new_value": 0.5,
+        "reason": "Lower similarity threshold to admit borderline relevant chunks.",
+        "affected_tests": [
+          "TC-007",
+          "TC-017",
+          "TC-019",
+          "TC-021"
+        ]
+      }
+    ],
+    "reason_for_each_change": "Targeted adjustments addressing specific diagnosed failure modes without full regeneration.",
+    "updated_configuration": {
+      "top_k": 3,
+      "similarity_threshold": 0.5,
+      "chunk_size": 500,
+      "chunk_overlap": 100,
+      "system_prompt_length": 640
+    },
+    "new_score": 0.9524,
+    "improvement_or_regression": "IMPROVED (+14.3%)",
+    "score_difference": 0.1429,
+    "resolved_test_ids": [
+      "TC-017",
+      "TC-019",
+      "TC-021"
+    ],
+    "regressed_test_ids": [],
+    "regression_detected": false,
+    "change_accepted": true,
+    "snapshot_path": "/Users/pragya/Downloads/OceanAI/demos/university_regulations/artifacts/agent_definition_iter_1.json"
+  },
+  {
+    "iteration_number": 2,
+    "previous_score": 0.9524,
+    "failed_test_ids": [
+      "TC-007"
+    ],
+    "failure_categories": [
+      "retrieval_miss"
+    ],
+    "identified_root_causes": "Retrieval coverage insufficient for tests ['TC-007']",
+    "changes_applied": [
+      {
+        "target": "top_k",
+        "field": "top_k",
+        "previous_value": 3,
+        "new_value": 4,
+        "delta": 1,
+        "reason": "Broaden retrieval top_k for missed tests: ['TC-007']",
+        "affected_tests": [
+          "TC-007"
+        ]
+      },
+      {
+        "target": "similarity_threshold",
+        "field": "similarity_threshold",
+        "previous_value": 0.5,
+        "new_value": 0.45,
+        "reason": "Lower similarity threshold to admit borderline relevant chunks.",
+        "affected_tests": [
+          "TC-007"
+        ]
+      }
+    ],
+    "reason_for_each_change": "Targeted adjustments addressing specific diagnosed failure modes without full regeneration.",
+    "updated_configuration": {
+      "top_k": 4,
+      "similarity_threshold": 0.45,
+      "chunk_size": 500,
+      "chunk_overlap": 100,
+      "system_prompt_length": 640
+    },
+    "new_score": 1.0,
+    "improvement_or_regression": "IMPROVED (+4.8%)",
+    "score_difference": 0.0476,
+    "resolved_test_ids": [
+      "TC-007"
+    ],
+    "regressed_test_ids": [],
+    "regression_detected": false,
+    "change_accepted": true,
+    "snapshot_path": "/Users/pragya/Downloads/OceanAI/demos/university_regulations/artifacts/agent_definition_iter_2.json"
+  }
+]

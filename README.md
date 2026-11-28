@@ -6,8 +6,22 @@
 [![FAISS](https://img.shields.io/badge/FAISS-CPU-blueviolet.svg)](https://github.com/facebookresearch/faiss)
 [![Pydantic v2](https://img.shields.io/badge/Pydantic-v2.10%2B-e92063.svg)](https://docs.pydantic.dev/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.42%2B-FF4B4B.svg)](https://streamlit.io/)
-[![Pytest](https://img.shields.io/badge/pytest-Passing%20(106%2F106)-brightgreen.svg)](https://docs.pytest.org/)
+[![Pytest](https://img.shields.io/badge/pytest-Passing%20(126%2F126)-brightgreen.svg)](https://docs.pytest.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
+---
+
+## ⚡ Fresh Machine Quick Start (Single Command)
+
+To verify the complete project on any fresh clone:
+
+```bash
+git clone https://github.com/pragya757/ForgeAI.git
+cd ForgeAI
+./reproduce.sh
+```
+
+`./reproduce.sh` automatically audits Python and dependencies, runs all 126 unit/integration tests, executes the full autonomous pipeline across both demonstration domains (demonstrating multi-iteration optimization), validates runtime citations, and tests the Streamlit UI. See [REPRODUCTION_GUIDE.md](REPRODUCTION_GUIDE.md) for full instructions.
 
 ---
 

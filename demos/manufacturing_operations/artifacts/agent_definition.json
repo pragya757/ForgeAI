@@ -39,7 +39,7 @@
   "embedding_model": "all-MiniLM-L6-v2",
   "retrieval_method": "dense_vector_faiss",
   "top_k": 4,
-  "similarity_threshold": 0.35,
+  "similarity_threshold": 0.45,
   "reranking_config": {
     "enabled": false,
     "method": "cross_encoder",

@@ -61,28 +61,28 @@ class CriticOptimizer:
             reasons_text = " ".join(case.failure_reasons).lower()
             outcome = getattr(case, "outcome_classification", "").lower()
 
-            # 1. Wrong Refusal Check
+            # 1. Retrieval Miss Check (Prioritized: if context chunks were not fetched or similarity barrier blocked recall)
             if (
+                "retrieval" in reasons_text
+                or not case.retrieved_sources
+                or (case.grounding_score == 0.0 and "context" in reasons_text)
+            ):
+                classifications["retrieval_miss"].append(tid)
+
+            # 2. Wrong Refusal Check (If chunks were retrieved but agent refused inappropriately)
+            elif (
                 "wrong_refusal" in reasons_text
                 or outcome == "incorrect_refusal"
                 or (case.refusal_correctness < 0.8 and ("refus" in reasons_text or "scope" in reasons_text))
             ):
                 classifications["wrong_refusal"].append(tid)
 
-            # 2. Citation Defect Check
+            # 3. Citation Defect Check
             elif (
                 "citation" in reasons_text
                 or case.citation_correctness < 0.5
             ):
                 classifications["citation_defect"].append(tid)
-
-            # 3. Retrieval Miss Check
-            elif (
-                "retrieval" in reasons_text
-                or not case.retrieved_sources
-                or (case.grounding_score == 0.0 and "context" in reasons_text)
-            ):
-                classifications["retrieval_miss"].append(tid)
 
             # 4. Hallucination Check
             elif (

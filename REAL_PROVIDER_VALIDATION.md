@@ -72,8 +72,34 @@ All 8 verification tests validate:
 
 ---
 
-## 4. Honest Certification
+## 4. How Reviewers Can Verify Real LLM Execution
 
-Because external LLM credentials (`OPENAI_API_KEY`) are not provided in this environment and the local Ollama daemon is unreachable, **all automated demonstration runs, evaluation suites, and optimizer loops in this repository are executed using ForgeAI's deterministic `MockLLMClient` (`mock-forge-v1`)**. 
+ForgeAI provides an interactive verification script (`scripts/verify_real_llm.py`) allowing reviewers with API credentials or a running Ollama daemon to verify live inference and token generation immediately:
 
-No claims are made that real cloud tokens were consumed or that live API inference took place. The architecture is fully plumbed, tested, and ready to consume real LLM endpoints upon setting `OPENAI_API_KEY` or starting `ollama serve`.
+### Testing Real OpenAI:
+```bash
+export OPENAI_API_KEY="sk-your-openai-api-key"
+export LLM_PROVIDER="openai"
+export OPENAI_MODEL="gpt-4o-mini"
+
+python scripts/verify_real_llm.py
+```
+
+### Testing Real Local Ollama:
+```bash
+ollama serve
+ollama pull llama3.2
+
+export LLM_PROVIDER="ollama"
+export OLLAMA_MODEL="llama3.2"
+
+python scripts/verify_real_llm.py
+```
+
+---
+
+## 5. Honest Certification
+
+Because external LLM credentials (`OPENAI_API_KEY`) were not configured in this test environment and the local Ollama daemon was not running on the host machine, **the benchmark demonstrations committed in `demos/` were executed using ForgeAI's deterministic `MockLLMClient` (`mock-forge-v1`)**. 
+
+No false claims are made that real cloud tokens were consumed or that live API inference took place during these offline automated runs. The codebase is 100% plumbed, tested, and ready to consume real LLM endpoints upon setting `OPENAI_API_KEY` or starting `ollama serve`.

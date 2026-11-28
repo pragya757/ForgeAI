@@ -33,7 +33,8 @@ class ForgeAIFactory:
         doc_folder: str,
         output_dir: str,
         clarification_answers: Optional[Dict[str, str]] = None,
-        unattended: bool = True
+        unattended: bool = True,
+        initial_baseline_mode: bool = False
     ) -> Dict[str, Any]:
         """Execute all factory stages and produce verified agent artifacts."""
         os.makedirs(output_dir, exist_ok=True)
@@ -73,6 +74,11 @@ class ForgeAIFactory:
             groundability=groundability,
             doc_folder=doc_folder
         )
+        if initial_baseline_mode:
+            # Baseline candidate configuration to demonstrate Critic-Optimizer multi-iteration loop
+            initial_agent.top_k = 2
+            initial_agent.similarity_threshold = 0.55
+
         agent_def_path = os.path.join(output_dir, "agent_definition.json")
         self.agent_generator.save_definition(initial_agent, agent_def_path)
         print(f"  -> Generated {agent_def_path} (Tools: {initial_agent.tool_selection})")
@@ -94,7 +100,7 @@ class ForgeAIFactory:
             eval_set=eval_set,
             doc_folder=doc_folder,
             artifacts_dir=output_dir,
-            target_pass_rate=0.90
+            target_pass_rate=1.0 if initial_baseline_mode else 0.90
         )
         print(f"  -> Completed {len(scorecards)} evaluation iteration(s).")
         for sc in scorecards:

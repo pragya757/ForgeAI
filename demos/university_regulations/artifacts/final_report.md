@@ -1,10 +1,10 @@
 # ForgeAI Honest Agent Quality & Observability Report
 
-**Generated On:** 2026-11-29 00:48:42  
+**Generated On:** 2026-11-29 01:04:59  
 **Agent Name:** `University Regulations Assistant`  
 **Evaluation Status:** `PRODUCTION_READY`  
-**Final Pass Rate:** **100.0%** (Baseline: 100.0%)  
-**Optimization Iterations Executed:** 1 (Hard Ceiling: 3)  
+**Final Pass Rate:** **100.0%** (Baseline: 81.0%)  
+**Optimization Iterations Executed:** 3 (Hard Ceiling: 3)  
 
 ---
 
@@ -89,7 +89,7 @@ Page, Undergraduate Academic Regulations, Academic Year |
 | Chunk Size | `500` chars | Aligned with document paragraph boundaries |
 | Chunk Overlap | `100` chars | Cross-chunk context retention |
 | Retrieval Top-K | `4` | Context recall vs noise balance |
-| Similarity Threshold | `0.35` | Cutoff barrier preventing irrelevant hallucinations |
+| Similarity Threshold | `0.45` | Cutoff barrier preventing irrelevant hallucinations |
 | Reranking Active | `False` | Cross-encoder contextual precision |
 | LLM Model | `Ollama Default` | Configurable local/remote LLM backbone |
 | Temperature | `0.1` | Low temperature for deterministic factual recall |
@@ -129,17 +129,17 @@ Page, Undergraduate Academic Regulations, Academic Year |
 ## 8. Baseline Initial Scorecard (Iteration 1)
 
 - **Initial Total Tests:** `21`
-- **Initial Passed Tests:** `21`
-- **Initial Failed Tests:** `0`
-- **Initial Pass Rate:** **100.0%**
+- **Initial Passed Tests:** `17`
+- **Initial Failed Tests:** `4`
+- **Initial Pass Rate:** **81.0%**
 
 | Baseline Metric | Score |
 |---|---|
-| Overall Pass Rate | `100.0%` |
-| Grounded Answer Rate | `100.0%` |
-| Factual Correctness | `100.0%` |
-| Correct Refusal Rate | `100.0%` |
-| Citation Accuracy | `100.0%` |
+| Overall Pass Rate | `81.0%` |
+| Grounded Answer Rate | `81.0%` |
+| Factual Correctness | `81.0%` |
+| Correct Refusal Rate | `60.0%` |
+| Citation Accuracy | `85.7%` |
 | Output-Contract Compliance | `100.0%` |
 
 ---
@@ -148,22 +148,43 @@ Page, Undergraduate Academic Regulations, Academic Year |
 
 | Iteration | Total | Passed | Failed | Pass Rate | Grounding | Factual | Citation | Refusal | Contract | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Iteration 1 | 21 | 21 | 0 | **100.0%** | 100% | 100% | 100% | 100% | 100% | `PASS` |
+| Iteration 1 | 21 | 17 | 4 | **81.0%** | 81% | 81% | 86% | 81% | 100% | `NEEDS_OPTIMIZATION` |
+| Iteration 2 | 21 | 20 | 1 | **95.2%** | 95% | 95% | 96% | 95% | 100% | `PASS` |
+| Iteration 3 | 21 | 21 | 0 | **100.0%** | 100% | 100% | 100% | 100% | 100% | `PASS` |
 
 ### Critic-Optimizer Action Log
 
-No optimizer iterations required; baseline configuration achieved passing criteria on first pass.
+#### Iteration 1 Diagnostics
+- **Score Before:** `81.0%` -> **Score After:** `95.2%` (IMPROVED (+14.3%))
+- **Failed Test IDs:** `TC-007, TC-017, TC-019, TC-021`
+- **Diagnosed Failure Categories:** `retrieval_miss`
+- **Identified Root Causes:** Retrieval coverage insufficient for tests ['TC-007', 'TC-017', 'TC-019', 'TC-021']
+- **Regression Status:** `No regression (Accepted)`
+- **Targeted Modifications Applied:**
+  - `top_k`: changed from `2` to `3` (*Broaden retrieval top_k for missed tests: ['TC-007', 'TC-017', 'TC-019', 'TC-021']*)
+  - `similarity_threshold`: changed from `0.55` to `0.5` (*Lower similarity threshold to admit borderline relevant chunks.*)
+
+#### Iteration 2 Diagnostics
+- **Score Before:** `95.2%` -> **Score After:** `100.0%` (IMPROVED (+4.8%))
+- **Failed Test IDs:** `TC-007`
+- **Diagnosed Failure Categories:** `retrieval_miss`
+- **Identified Root Causes:** Retrieval coverage insufficient for tests ['TC-007']
+- **Regression Status:** `No regression (Accepted)`
+- **Targeted Modifications Applied:**
+  - `top_k`: changed from `3` to `4` (*Broaden retrieval top_k for missed tests: ['TC-007']*)
+  - `similarity_threshold`: changed from `0.5` to `0.45` (*Lower similarity threshold to admit borderline relevant chunks.*)
+
 ---
 
 ## 10. Before-and-After Score Comparison
 
-| Core Evaluation Metric | Baseline Score (Iter 1) | Final Score (Iter 1) | Net Delta | Improvement Status |
+| Core Evaluation Metric | Baseline Score (Iter 1) | Final Score (Iter 3) | Net Delta | Improvement Status |
 |---|---|---|---|---|
-| **Overall Pass Rate** | 100.0% | **100.0%** | **0.0%** | `UNCHANGED` |
-| **Grounded Answer Rate** | 100.0% | **100.0%** | **0.0%** | `UNCHANGED` |
-| **Factual Correctness** | 100.0% | **100.0%** | **0.0%** | `UNCHANGED` |
-| **Correct Refusal Rate** | 100.0% | **100.0%** | **0.0%** | `UNCHANGED` |
-| **Citation Accuracy** | 100.0% | **100.0%** | **0.0%** | `UNCHANGED` |
+| **Overall Pass Rate** | 81.0% | **100.0%** | **+19.1%** | `IMPROVED` |
+| **Grounded Answer Rate** | 81.0% | **100.0%** | **+19.1%** | `IMPROVED` |
+| **Factual Correctness** | 81.0% | **100.0%** | **+19.1%** | `IMPROVED` |
+| **Correct Refusal Rate** | 60.0% | **100.0%** | **+40.0%** | `IMPROVED` |
+| **Citation Accuracy** | 85.7% | **100.0%** | **+14.3%** | `IMPROVED` |
 | **Output-Contract Compliance** | 100.0% | **100.0%** | **0.0%** | `UNCHANGED` |
 
 ---

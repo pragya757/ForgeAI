@@ -38,8 +38,8 @@
   "chunk_overlap": 100,
   "embedding_model": "all-MiniLM-L6-v2",
   "retrieval_method": "dense_vector_faiss",
-  "top_k": 4,
-  "similarity_threshold": 0.35,
+  "top_k": 2,
+  "similarity_threshold": 0.55,
   "reranking_config": {
     "enabled": false,
     "method": "cross_encoder",

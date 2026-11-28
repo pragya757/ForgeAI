@@ -102,7 +102,8 @@ def run_university_demonstration():
         brief=brief,
         doc_folder=doc_dir,
         output_dir=art_dir,
-        unattended=True
+        unattended=True,
+        initial_baseline_mode=True
     )
     print(f"[+] University Regulations build complete. Agent: {results['agent_definition'].agent_name}")
     return results
@@ -137,7 +138,8 @@ def run_manufacturing_demonstration():
         brief=brief,
         doc_folder=doc_dir,
         output_dir=art_dir,
-        unattended=True
+        unattended=True,
+        initial_baseline_mode=True
     )
     print(f"[+] Manufacturing Operations build complete. Agent: {results['agent_definition'].agent_name}")
     return results

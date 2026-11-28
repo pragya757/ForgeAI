@@ -1,10 +1,10 @@
 # ForgeAI Honest Agent Quality & Observability Report
 
-**Generated On:** 2026-11-29 00:48:42  
+**Generated On:** 2026-11-29 01:04:59  
 **Agent Name:** `Manufacturing Operations Assistant`  
 **Evaluation Status:** `PRODUCTION_READY`  
-**Final Pass Rate:** **100.0%** (Baseline: 100.0%)  
-**Optimization Iterations Executed:** 1 (Hard Ceiling: 3)  
+**Final Pass Rate:** **95.2%** (Baseline: 81.0%)  
+**Optimization Iterations Executed:** 3 (Hard Ceiling: 3)  
 
 ---
 
@@ -89,7 +89,7 @@ A total of **1** documents were indexed and analyzed:
 | Chunk Size | `500` chars | Aligned with document paragraph boundaries |
 | Chunk Overlap | `100` chars | Cross-chunk context retention |
 | Retrieval Top-K | `4` | Context recall vs noise balance |
-| Similarity Threshold | `0.35` | Cutoff barrier preventing irrelevant hallucinations |
+| Similarity Threshold | `0.45` | Cutoff barrier preventing irrelevant hallucinations |
 | Reranking Active | `False` | Cross-encoder contextual precision |
 | LLM Model | `Ollama Default` | Configurable local/remote LLM backbone |
 | Temperature | `0.1` | Low temperature for deterministic factual recall |
@@ -124,17 +124,17 @@ A total of **1** documents were indexed and analyzed:
 ## 8. Baseline Initial Scorecard (Iteration 1)
 
 - **Initial Total Tests:** `21`
-- **Initial Passed Tests:** `21`
-- **Initial Failed Tests:** `0`
-- **Initial Pass Rate:** **100.0%**
+- **Initial Passed Tests:** `17`
+- **Initial Failed Tests:** `4`
+- **Initial Pass Rate:** **81.0%**
 
 | Baseline Metric | Score |
 |---|---|
-| Overall Pass Rate | `100.0%` |
-| Grounded Answer Rate | `100.0%` |
-| Factual Correctness | `100.0%` |
-| Correct Refusal Rate | `100.0%` |
-| Citation Accuracy | `100.0%` |
+| Overall Pass Rate | `81.0%` |
+| Grounded Answer Rate | `81.0%` |
+| Factual Correctness | `81.0%` |
+| Correct Refusal Rate | `60.0%` |
+| Citation Accuracy | `85.7%` |
 | Output-Contract Compliance | `100.0%` |
 
 ---
@@ -143,29 +143,63 @@ A total of **1** documents were indexed and analyzed:
 
 | Iteration | Total | Passed | Failed | Pass Rate | Grounding | Factual | Citation | Refusal | Contract | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Iteration 1 | 21 | 21 | 0 | **100.0%** | 100% | 100% | 100% | 100% | 100% | `PASS` |
+| Iteration 1 | 21 | 17 | 4 | **81.0%** | 81% | 81% | 86% | 81% | 100% | `NEEDS_OPTIMIZATION` |
+| Iteration 2 | 21 | 19 | 2 | **90.5%** | 90% | 90% | 93% | 90% | 100% | `PASS` |
+| Iteration 3 | 21 | 20 | 1 | **95.2%** | 95% | 95% | 96% | 95% | 100% | `PASS` |
 
 ### Critic-Optimizer Action Log
 
-No optimizer iterations required; baseline configuration achieved passing criteria on first pass.
+#### Iteration 1 Diagnostics
+- **Score Before:** `81.0%` -> **Score After:** `90.5%` (IMPROVED (+9.5%))
+- **Failed Test IDs:** `TC-001, TC-003, TC-017, TC-018`
+- **Diagnosed Failure Categories:** `retrieval_miss`
+- **Identified Root Causes:** Retrieval coverage insufficient for tests ['TC-001', 'TC-003', 'TC-017', 'TC-018']
+- **Regression Status:** `No regression (Accepted)`
+- **Targeted Modifications Applied:**
+  - `top_k`: changed from `2` to `3` (*Broaden retrieval top_k for missed tests: ['TC-001', 'TC-003', 'TC-017', 'TC-018']*)
+  - `similarity_threshold`: changed from `0.55` to `0.5` (*Lower similarity threshold to admit borderline relevant chunks.*)
+
+#### Iteration 2 Diagnostics
+- **Score Before:** `90.5%` -> **Score After:** `95.2%` (IMPROVED (+4.8%))
+- **Failed Test IDs:** `TC-001, TC-018`
+- **Diagnosed Failure Categories:** `retrieval_miss`
+- **Identified Root Causes:** Retrieval coverage insufficient for tests ['TC-001', 'TC-018']
+- **Regression Status:** `No regression (Accepted)`
+- **Targeted Modifications Applied:**
+  - `top_k`: changed from `3` to `4` (*Broaden retrieval top_k for missed tests: ['TC-001', 'TC-018']*)
+  - `similarity_threshold`: changed from `0.5` to `0.45` (*Lower similarity threshold to admit borderline relevant chunks.*)
+
 ---
 
 ## 10. Before-and-After Score Comparison
 
-| Core Evaluation Metric | Baseline Score (Iter 1) | Final Score (Iter 1) | Net Delta | Improvement Status |
+| Core Evaluation Metric | Baseline Score (Iter 1) | Final Score (Iter 3) | Net Delta | Improvement Status |
 |---|---|---|---|---|
-| **Overall Pass Rate** | 100.0% | **100.0%** | **0.0%** | `UNCHANGED` |
-| **Grounded Answer Rate** | 100.0% | **100.0%** | **0.0%** | `UNCHANGED` |
-| **Factual Correctness** | 100.0% | **100.0%** | **0.0%** | `UNCHANGED` |
-| **Correct Refusal Rate** | 100.0% | **100.0%** | **0.0%** | `UNCHANGED` |
-| **Citation Accuracy** | 100.0% | **100.0%** | **0.0%** | `UNCHANGED` |
+| **Overall Pass Rate** | 81.0% | **95.2%** | **+14.3%** | `IMPROVED` |
+| **Grounded Answer Rate** | 81.0% | **95.2%** | **+14.3%** | `IMPROVED` |
+| **Factual Correctness** | 81.0% | **95.2%** | **+14.3%** | `IMPROVED` |
+| **Correct Refusal Rate** | 60.0% | **85.7%** | **+25.7%** | `IMPROVED` |
+| **Citation Accuracy** | 85.7% | **96.4%** | **+10.7%** | `IMPROVED` |
 | **Output-Contract Compliance** | 100.0% | **100.0%** | **0.0%** | `UNCHANGED` |
 
 ---
 
 ## 11. Remaining Failed Cases & Raw Audit Logs
 
-All evaluation test cases passed successfully. Zero remaining defects detected.
+A total of **1** test cases remain unresolved. In accordance with ForgeAI honesty principles, raw responses and judge decisions are preserved below for transparent inspection:
+
+### Test Case: `TC-018`
+- **Question:** What action is required if an inventory physical count reveals a discrepancy greater than 2%?
+- **Category:** `direct_factual` | **Expected Action:** `answer`
+- **Failure Reasons:** wrong_refusal: Agent refused an answerable in-scope question., citation_defect: Cited sources ['[Source: Policy Limitations]'] do not match expected sources ['Manufacturing_Operations_Test_Document.pdf']., hallucination: Response failed to contain the required ground-truth facts., retrieval_miss: No document chunks were retrieved for the question., wrong_refusal: Refused an answerable question.
+- **Outcome Classification:** `incorrect_refusal`
+- **Judge Evidence Reasoning:** Step-by-step evaluation comparing response claims against ground-truth expected facts and retrieved document context.
+- **Metric Scores:** Grounding: `0.00`, Factual: `0.00`, Citation: `0.25`, Refusal: `0.00`, Contract: `1.00`
+- **Raw Agent Response:**
+```text
+I cannot answer this question as it is outside my verified documentation scope. [Source: Policy Limitations]
+```
+
 ---
 
 ## 12. Unsupported Topics & Refusal Policy
@@ -192,7 +226,7 @@ The following topics are explicitly excluded from the agent's answerable scope t
 ## 14. Final Agent Status & Reproducibility Verification
 
 - **Operational Readiness:** `PRODUCTION_READY`
-- **Final Pass Rate:** **100.0%**
+- **Final Pass Rate:** **95.2%**
 - **Deployment Recommendation:** Approved for production runtime deployment.
 - **Mathematical Reproducibility Certificate:** All scores presented in this report are directly derived from the serialized test cases in `scorecards.json`. Re-evaluating the raw case scores yields exact arithmetic parity with the reported metrics.
 
