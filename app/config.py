@@ -1,10 +1,31 @@
 import os
+import socket
 from typing import Optional
 from pydantic import BaseModel, Field
 
+def _detect_default_llm_provider() -> str:
+    """Intelligently determine default provider: env var > OpenAI key > active local Ollama > mock."""
+    env_p = os.getenv("LLM_PROVIDER")
+    if env_p:
+        return env_p.lower().strip()
+    if os.getenv("OPENAI_API_KEY"):
+        return "openai"
+    # Check if local Ollama daemon is actively reachable
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.settimeout(0.2)
+        res = s.connect_ex(('127.0.0.1', 11434))
+        s.close()
+        if res == 0:
+            return "ollama"
+    except Exception:
+        pass
+    # Default to deterministic mock client for cloud/zero-key environments
+    return "mock"
+
 class Settings(BaseModel):
     # LLM Settings
-    llm_provider: str = Field(default_factory=lambda: os.getenv("LLM_PROVIDER", "ollama"))
+    llm_provider: str = Field(default_factory=_detect_default_llm_provider)
     ollama_base_url: str = Field(default_factory=lambda: os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"))
     ollama_model: str = Field(default_factory=lambda: os.getenv("OLLAMA_MODEL", "llama3.2"))
     

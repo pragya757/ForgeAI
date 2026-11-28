@@ -2,6 +2,7 @@ import os
 import json
 import time
 import uuid
+import socket
 import streamlit as st
 import pandas as pd
 from typing import Any, Dict, List, Optional
@@ -10,6 +11,9 @@ from datetime import datetime
 from app.factory.pipeline import ForgeAIFactory
 from app.runtime.chat_runner import GenericChatRunner
 from app.llm import get_llm_client
+from app.llm.mock_client import MockLLMClient
+from app.llm.openai_client import OpenAICompatibleClient
+from app.llm.ollama_client import OllamaClient
 from app.tools.registry import registry
 from app.schemas.requirements import DocumentItem
 from app.retrieval.ingestion import IngestionManager, IngestionResult
@@ -589,6 +593,77 @@ with st.sidebar:
 
     st.divider()
 
+    st.markdown("### 🤖 LLM Engine & Provider")
+    with st.container(border=True):
+        # Detect environment availability
+        secret_key = None
+        try:
+            if hasattr(st, "secrets") and "OPENAI_API_KEY" in st.secrets:
+                secret_key = st.secrets["OPENAI_API_KEY"]
+        except Exception:
+            pass
+        has_openai_key = bool(os.getenv("OPENAI_API_KEY") or secret_key)
+        ollama_online = False
+        try:
+            s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            s.settimeout(0.2)
+            res = s.connect_ex(('127.0.0.1', 11434))
+            s.close()
+            ollama_online = (res == 0)
+        except Exception:
+            pass
+
+        llm_options = [
+            "Deterministic Engine (Mock / Zero-Key Demo)",
+            "OpenAI API / Compatible",
+            "Local Ollama"
+        ]
+
+        # Smart default
+        default_idx = 0
+        if os.getenv("LLM_PROVIDER") == "openai" or (has_openai_key and not ollama_online):
+            default_idx = 1
+        elif os.getenv("LLM_PROVIDER") == "ollama" and ollama_online:
+            default_idx = 2
+
+        selected_engine = st.selectbox(
+            "Select LLM Backend",
+            llm_options,
+            index=default_idx,
+            help="Choose the model engine for requirements synthesis, groundability checks, and evaluation."
+        )
+
+        active_llm = None
+        if selected_engine == "Deterministic Engine (Mock / Zero-Key Demo)":
+            st.caption("🟢 **Active Engine:** Built-in deterministic simulation. Fully executes all 7 pipeline stages with zero external keys or daemons. Recommended for cloud demos.")
+            active_llm = MockLLMClient()
+        elif selected_engine == "OpenAI API / Compatible":
+            api_key_default = os.getenv("OPENAI_API_KEY") or secret_key or ""
+            entered_api_key = st.text_input("OpenAI API Key", value=api_key_default, type="password", help="Enter OpenAI or compatible API key")
+            entered_model = st.text_input("Model Name", value=os.getenv("OPENAI_MODEL", "gpt-4o-mini"))
+            entered_base = st.text_input("API Base URL (Optional)", value=os.getenv("OPENAI_API_BASE", ""), placeholder="e.g. https://api.openai.com/v1")
+            if entered_api_key.strip():
+                active_llm = OpenAICompatibleClient(
+                    api_base=entered_base.strip() if entered_base.strip() else None,
+                    api_key=entered_api_key.strip(),
+                    model=entered_model.strip() if entered_model.strip() else "gpt-4o-mini"
+                )
+                st.caption(f"🟢 **Cloud LLM Configured:** `{entered_model}`")
+            else:
+                st.warning("⚠️ Enter an API key or switch to Deterministic Engine.")
+        elif selected_engine == "Local Ollama":
+            entered_url = st.text_input("Ollama Base URL", value=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"))
+            entered_ollama_model = st.text_input("Ollama Model", value=os.getenv("OLLAMA_MODEL", "llama3.2"))
+            if not ollama_online:
+                st.error("⚠️ Local Ollama is unreachable at localhost:11434. Streamlit Cloud cannot reach localhost daemons. Please switch to 'Deterministic Engine' above for cloud demos.")
+            else:
+                active_llm = OllamaClient(base_url=entered_url, model=entered_ollama_model)
+                st.caption(f"🟢 **Connected to Ollama:** `{entered_ollama_model}`")
+
+        st.session_state["active_llm"] = active_llm
+
+    st.divider()
+
     st.markdown("### 🏛 Core Architecture (9 Modules)")
     with st.container(border=True):
         st.markdown("""
@@ -858,9 +933,12 @@ with tabs[0]:
 
             clarification_answers = {}
             if st.button("🔍 Generate Clarifying Questions", width="stretch"):
-                if os.path.exists(doc_folder_input):
+                current_llm = st.session_state.get("active_llm")
+                if current_llm is None:
+                    st.error("⚠️ The selected LLM provider is not configured or unreachable. Please configure it in the sidebar or select 'Deterministic Engine' to proceed.")
+                elif os.path.exists(doc_folder_input):
                     with st.spinner("Analyzing brief against knowledge corpus..."):
-                        tmp_factory = ForgeAIFactory()
+                        tmp_factory = ForgeAIFactory(llm_client=current_llm)
                         st.session_state["clarification_questions"] = tmp_factory.interviewer.generate_clarifying_questions(brief_input, doc_folder_input)
                 else:
                     st.error(f"Directory not found: '{doc_folder_input}'")
@@ -885,7 +963,10 @@ with tabs[0]:
 
     # Launch Pipeline Button
     if st.button("🚀 Run Autonomous Agent Factory Pipeline", type="primary", width="stretch"):
-        if not os.path.exists(doc_folder_input):
+        current_llm = st.session_state.get("active_llm")
+        if current_llm is None:
+            st.error("⚠️ The selected LLM provider is not configured or unreachable. Please configure it in the sidebar or select 'Deterministic Engine' to proceed.")
+        elif not os.path.exists(doc_folder_input):
             st.error(f"Document directory '{doc_folder_input}' does not exist.")
         else:
             with st.status("🚀 Running ForgeAI Factory Pipeline...", expanded=True) as status_box:
@@ -900,7 +981,7 @@ with tabs[0]:
                 st.write(f"🔄 **Stage 5-6/7: Critic-Optimizer** — Running hybrid judge & regression loop (max {iterations_slider} rounds)...")
 
                 try:
-                    factory = ForgeAIFactory(max_iterations=iterations_slider)
+                    factory = ForgeAIFactory(llm_client=current_llm, max_iterations=iterations_slider)
                     results = factory.build_agent(
                         brief=brief_input,
                         doc_folder=doc_folder_input,
@@ -1371,7 +1452,8 @@ with tabs[7]:
                 st.markdown(active_query)
 
             with st.spinner("Agent retrieving knowledge chunks and synthesizing grounded answer..."):
-                runner = GenericChatRunner(definition_path=agent_def_path, doc_folder=agent_doc_path)
+                current_llm = st.session_state.get("active_llm")
+                runner = GenericChatRunner(definition_path=agent_def_path, doc_folder=agent_doc_path, llm_client=current_llm)
                 chat_resp = runner.ask(active_query)
 
             with st.chat_message("assistant"):
