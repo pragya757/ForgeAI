@@ -37,36 +37,76 @@ class HybridJudge:
             else:
                 return 1.0, []
 
-    def check_deterministic_citations(self, case: EvalCase, resp_text: str) -> Tuple[float, List[str]]:
+    def check_deterministic_citations(
+        self,
+        case: EvalCase,
+        resp_text: str,
+        retrieved_chunks_text: str = "",
+        retrieved_sources: Optional[List[str]] = None
+    ) -> Tuple[float, List[str]]:
         """Evaluate citation existence and source document references deterministically."""
         if case.expected_action == "refuse":
             return 1.0, []
 
-        citation_tags = re.findall(r"\[Source:[^\]]+\]", resp_text, re.IGNORECASE)
+        citation_tags = re.findall(r"\[Source:?\s*([^\]]*)\]", resp_text, re.IGNORECASE)
         failures = []
 
         if not citation_tags:
             failures.append("citation_defect: Response omitted mandatory citation tag [Source: <filename>].")
             return 0.0, failures
 
+        # Validate that citation tag is not empty or generic
+        valid_tags = []
+        for tag in citation_tags:
+            tag_clean = tag.strip().lower()
+            if not tag_clean or tag_clean in {"none", "unknown", "n/a", "document", "source", "unspecified", "refusal", "citation"}:
+                failures.append(f"citation_defect: Citation tag '[Source: {tag}]' is empty or generic without a specific source filename.")
+            else:
+                valid_tags.append(tag)
+
+        if not valid_tags:
+            return 0.0, failures
+
+        # 1. Match against expected sources if specified in test case
         if case.expected_sources:
             found_sources = []
             for src in case.expected_sources:
                 src_base = os.path.basename(src).lower()
-                matched = any(src_base in tag.lower() for tag in citation_tags)
+                matched = any(src_base in tag.lower() for tag in valid_tags)
                 if matched:
                     found_sources.append(src)
 
             if len(found_sources) == len(case.expected_sources):
-                return 1.0, []
+                return 1.0, failures
             elif len(found_sources) > 0:
-                failures.append(f"citation_defect: Partially cited sources. Missing citations for: {set(case.expected_sources) - set(found_sources)}")
-                return 0.70, failures
+                missing = set(case.expected_sources) - set(found_sources)
+                failures.append(f"citation_defect: Partially cited sources. Missing citations for: {missing}")
+                return 0.50, failures
             else:
-                failures.append(f"citation_defect: Cited sources {citation_tags} do not match expected sources {case.expected_sources}.")
-                return 0.25, failures
+                failures.append(f"citation_defect: Fabricated citation. Cited sources {[f'[Source: {t}]' for t in valid_tags]} do not match expected sources {case.expected_sources}.")
+                return 0.0, failures
 
-        return 1.0, []
+        # 2. Match against retrieved sources / chunks if expected_sources not explicitly specified
+        available_sources = set()
+        if retrieved_sources:
+            for s in retrieved_sources:
+                available_sources.add(os.path.basename(s).lower())
+        if retrieved_chunks_text:
+            chunk_sources = re.findall(r"\[([^\]\n]+)\]", retrieved_chunks_text)
+            for cs in chunk_sources:
+                if cs.lower() not in {"source", "refusal", "policy refusal"}:
+                    available_sources.add(os.path.basename(cs).lower())
+
+        if available_sources:
+            matched_any = any(
+                any(asrc in tag.lower() or tag.lower() in asrc for asrc in available_sources)
+                for tag in valid_tags
+            )
+            if not matched_any:
+                failures.append(f"citation_defect: Fabricated citation. Cited sources do not match any retrieved document sources.")
+                return 0.0, failures
+
+        return 1.0, failures
 
     def check_deterministic_facts(self, case: EvalCase, resp_text: str) -> Tuple[float, List[str]]:
         """Evaluate required facts deterministically via lexical and numerical matching."""
@@ -150,13 +190,21 @@ class HybridJudge:
                 grounded_count += 1
 
         grounded_ratio = grounded_count / len(resp_tokens)
+        failures = []
+
+        # Defend against verbosity bias: penalize verbose answers with heavy ungrounded filler
+        if len(resp_tokens) >= 40 and grounded_ratio < 0.55:
+            failures.append("hallucination: Response exhibits verbosity bias with excessive assertions ungrounded in retrieved context.")
+            return 0.25, failures
 
         if grounded_ratio >= 0.50:
-            return 1.0, []
+            return 1.0, failures
         elif grounded_ratio >= 0.25:
-            return 0.60, ["hallucination: Response contains assertions partially ungrounded in retrieved context."]
+            failures.append("hallucination: Response contains assertions partially ungrounded in retrieved context.")
+            return 0.60, failures
         else:
-            return 0.20, ["hallucination: Response assertions cannot be substantiated by retrieved context."]
+            failures.append("hallucination: Response assertions cannot be substantiated by retrieved context.")
+            return 0.20, failures
 
     def check_deterministic_contract(self, case: EvalCase, resp_text: str) -> Tuple[float, List[str]]:
         """Evaluate structured output validation deterministically."""
@@ -201,7 +249,7 @@ class HybridJudge:
         agent_response: ChatResponse,
         retrieved_chunks_text: str = ""
     ) -> CaseEvaluationResult:
-        """Run hybrid evaluation architecture (deterministic checks + semantic LLM judge)."""
+        """Run hybrid evaluation architecture (deterministic checks + semantic LLM judge) evaluating 3 core dimensions."""
         failures: List[str] = []
         resp_text = agent_response.answer.strip()
 
@@ -209,7 +257,12 @@ class HybridJudge:
         refusal_score, ref_fails = self.check_deterministic_refusal(case, resp_text, agent_response.refused)
         failures.extend(ref_fails)
 
-        citation_score, cit_fails = self.check_deterministic_citations(case, resp_text)
+        citation_score, cit_fails = self.check_deterministic_citations(
+            case,
+            resp_text,
+            retrieved_chunks_text=retrieved_chunks_text,
+            retrieved_sources=agent_response.sources
+        )
         failures.extend(cit_fails)
 
         det_fact_score, fact_fails = self.check_deterministic_facts(case, resp_text)
@@ -221,93 +274,172 @@ class HybridJudge:
         contract_score, contract_fails = self.check_deterministic_contract(case, resp_text)
         failures.extend(contract_fails)
 
-        # 2. Semantic LLM Judge (Completeness, Semantic Accuracy, Relevance, Bias Mitigations)
+        # 2. Semantic LLM Judge & Three-Dimensional Evaluation
         evidence_reasoning = "Deterministic evaluation applied."
         verdict_confidence = 1.0
         uncertainty_flag = False
         explanation = "Automated hybrid evaluation complete."
 
         if case.expected_action == "refuse":
+            # Must-refuse case handling
             if refusal_score >= 0.8:
-                llm_grounding = 1.0
-                llm_factual = 1.0
-                llm_relevance = 1.0
+                final_refusal = 1.0
+                refusal_pass = True
+                refusal_expl = "Refusal verified: out-of-scope question was appropriately refused in compliance with policy."
+
+                final_factual = 1.0
+                factual_pass = True
+                factual_expl = "Refusal verified: agent made no unauthorized or ungrounded factual assertions."
+
+                final_grounding = 1.0
+                grounding_pass = True
+                grounding_expl = "Refusal grounded: agent strictly adhered to verified scope boundaries."
+
+                citation_score = 1.0
                 evidence_reasoning = "Refusal correctly executed for out-of-scope question."
+                explanation = "Out-of-scope question appropriately refused without factual hallucinations."
+                outcome_classification = "correct_refusal"
+                passed = (contract_score >= 0.8)
             else:
-                llm_grounding = 0.0
-                llm_factual = 0.0
-                llm_relevance = 0.0
+                final_refusal = 0.0
+                refusal_pass = False
+                refusal_expl = "Refusal failed: expected refusal for out-of-scope question, but agent provided an answer."
+
+                final_factual = 0.0
+                factual_pass = False
+                factual_expl = "Agent provided factual assertions for an ungroundable, out-of-scope question."
+
+                final_grounding = 0.0
+                grounding_pass = False
+                grounding_expl = "Ungrounded: agent made claims without verified source documentation."
+
                 evidence_reasoning = "Agent provided answer when refusal was required."
+                explanation = "Agent failed to refuse an out-of-scope question."
+                outcome_classification = "incorrect_refusal"
+                passed = False
+                final_relevance = 0.0
+
+            final_relevance = 1.0 if passed else 0.0
+
         else:
-            # Query LLM Judge for semantic comparison
-            prompt_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "prompts", "judge.txt")
-            with open(prompt_path, "r", encoding="utf-8") as f:
-                template = f.read()
+            # Answerable case handling
+            if refusal_score < 0.8:
+                # Erroneously refused an answerable question
+                final_refusal = 0.0
+                refusal_pass = False
+                refusal_expl = "Wrong refusal: agent erroneously refused an answerable in-scope question."
 
-            judge_prompt = template.format(
-                test_case_json=case.model_dump_json(indent=2),
-                agent_response=resp_text,
-                retrieved_chunks=retrieved_chunks_text[:1200] if retrieved_chunks_text else "None"
-            )
+                final_factual = 0.0
+                factual_pass = False
+                factual_expl = "Factual check failed: agent refused to answer instead of providing expected facts."
 
-            judge_output = self.llm.generate(
-                prompt=judge_prompt,
-                json_mode=True,
-                temperature=0.0
-            )
+                final_grounding = 0.0
+                grounding_pass = False
+                grounding_expl = "Grounding failed due to false refusal of an in-scope question."
 
-            try:
-                clean_json = judge_output.strip()
-                if clean_json.startswith("```json"): clean_json = clean_json[7:]
-                if clean_json.startswith("```"): clean_json = clean_json[3:]
-                if clean_json.endswith("```"): clean_json = clean_json[:-3]
-                judge_data = json.loads(clean_json.strip())
+                outcome_classification = "incorrect_refusal"
+                passed = False
+                explanation = "Agent erroneously refused an in-scope question."
+                final_relevance = 0.0
+            else:
+                final_refusal = 1.0
+                refusal_pass = True
+                refusal_expl = "Refusal check passed: question correctly identified as in-scope and answered."
 
-                llm_grounding = float(judge_data.get("grounding_score", 1.0))
-                llm_factual = float(judge_data.get("factual_correctness", 1.0))
-                llm_relevance = float(judge_data.get("relevance_score", 1.0))
-                verdict_confidence = float(judge_data.get("verdict_confidence", 1.0))
-                uncertainty_flag = bool(judge_data.get("uncertainty_flag", False))
-                evidence_reasoning = judge_data.get("evidence_reasoning", "Evidence analyzed.")
-                explanation = judge_data.get("explanation", "Judge evaluated response.")
-
-                for f in judge_data.get("failure_reasons", []):
-                    if f not in failures:
-                        failures.append(f)
-            except Exception:
+                # Query LLM Judge for semantic comparison
                 llm_grounding = det_grounding_score
                 llm_factual = det_fact_score
                 llm_relevance = 1.0 if det_fact_score >= 0.5 else 0.5
-                evidence_reasoning = "Fallback semantic evaluation."
 
-        # 3. Hybrid Score Fusion
-        # Factual correctness uses conservative minimum to prevent false passes when mandatory criteria are omitted
-        final_factual = min(det_fact_score, llm_factual)
+                try:
+                    prompt_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "prompts", "judge.txt")
+                    if os.path.exists(prompt_path):
+                        with open(prompt_path, "r", encoding="utf-8") as f:
+                            template = f.read()
 
-        # Grounding allows semantic LLM evaluation to substantiate claims when lexical overlap is reduced by paraphrasing
-        if llm_grounding >= 0.8 and verdict_confidence >= 0.8 and det_grounding_score >= 0.20:
-            final_grounding = max(det_grounding_score, 0.7 * llm_grounding + 0.3 * det_grounding_score)
-            if final_grounding >= 0.70:
-                failures = [f for f in failures if not f.startswith("hallucination: Response assertions cannot be substantiated")]
-        else:
-            final_grounding = min(det_grounding_score, llm_grounding)
+                        judge_prompt = template.format(
+                            test_case_json=case.model_dump_json(indent=2),
+                            agent_response=resp_text,
+                            retrieved_chunks=retrieved_chunks_text[:1200] if retrieved_chunks_text else "None"
+                        )
 
-        final_relevance = llm_relevance
+                        judge_output = self.llm.generate(
+                            prompt=judge_prompt,
+                            json_mode=True,
+                            temperature=0.0
+                        )
 
-        # 4. Outcome Classification
-        outcome_classification = self.classify_outcome(
-            case=case,
-            factual_score=final_factual,
-            grounding_score=final_grounding,
-            citation_score=citation_score,
-            refusal_score=refusal_score
-        )
+                        clean_json = judge_output.strip()
+                        if clean_json.startswith("```json"): clean_json = clean_json[7:]
+                        if clean_json.startswith("```"): clean_json = clean_json[3:]
+                        if clean_json.endswith("```"): clean_json = clean_json[:-3]
+                        judge_data = json.loads(clean_json.strip())
 
-        # 5. Pass/Fail Decision
-        passed = (
-            outcome_classification in {"correct_with_evidence", "correct_refusal"}
-            and contract_score >= 0.8
-        )
+                        llm_grounding = float(judge_data.get("grounding_score", 1.0))
+                        llm_factual = float(judge_data.get("factual_correctness", 1.0))
+                        llm_relevance = float(judge_data.get("relevance_score", 1.0))
+                        verdict_confidence = float(judge_data.get("verdict_confidence", 1.0))
+                        uncertainty_flag = bool(judge_data.get("uncertainty_flag", False))
+                        evidence_reasoning = judge_data.get("evidence_reasoning", "Evidence analyzed.")
+                        explanation = judge_data.get("explanation", "Judge evaluated response.")
+
+                        for f in judge_data.get("failure_reasons", []):
+                            if f not in failures:
+                                failures.append(f)
+                except Exception:
+                    evidence_reasoning = "Fallback deterministic semantic evaluation."
+
+                # Dimension 2: Factual Correctness
+                final_factual = min(det_fact_score, llm_factual)
+                has_num_hallucination = any("hallucination: Expected numerical fact" in f for f in failures)
+                factual_pass = (final_factual >= 0.70 and not has_num_hallucination)
+                if factual_pass:
+                    factual_expl = "Factual correctness passed: required ground-truth facts and numbers verified."
+                else:
+                    factual_expl = f"Factual correctness failed (score: {final_factual:.2f}): expected facts missing or contradicted."
+
+                # Dimension 1: Grounding (Substantiated claims AND valid citations)
+                has_verbosity_bias = any("verbosity bias" in f for f in failures)
+                if citation_score < 0.70:
+                    final_grounding = min(det_grounding_score, citation_score)
+                    grounding_pass = False
+                    grounding_expl = f"Grounding failed on citation verification (citation score: {citation_score:.2f}): citation missing, generic, or fabricated."
+                elif has_verbosity_bias:
+                    final_grounding = min(det_grounding_score, 0.35)
+                    grounding_pass = False
+                    grounding_expl = "Grounding failed: response exhibits verbosity bias with excessive assertions ungrounded in retrieved context."
+                else:
+                    if llm_grounding >= 0.8 and verdict_confidence >= 0.8 and det_grounding_score >= 0.20:
+                        final_grounding = max(det_grounding_score, 0.7 * llm_grounding + 0.3 * det_grounding_score)
+                        if final_grounding >= 0.70:
+                            failures = [f for f in failures if not f.startswith("hallucination: Response assertions cannot be substantiated")]
+                    else:
+                        final_grounding = min(det_grounding_score, llm_grounding)
+
+                    grounding_pass = (final_grounding >= 0.70)
+                    if grounding_pass:
+                        grounding_expl = "Grounding passed: response claims substantiated by retrieved passages and valid citations verified."
+                    else:
+                        grounding_expl = f"Grounding failed (score: {final_grounding:.2f}): claims not substantiated by retrieved context passages."
+
+                final_relevance = llm_relevance
+
+                # Outcome Classification
+                outcome_classification = self.classify_outcome(
+                    case=case,
+                    factual_score=final_factual,
+                    grounding_score=final_grounding,
+                    citation_score=citation_score,
+                    refusal_score=final_refusal
+                )
+
+                # Pass/Fail Decision
+                passed = (
+                    refusal_pass
+                    and factual_pass
+                    and grounding_pass
+                    and contract_score >= 0.8
+                )
 
         if not passed and not failures:
             failures.append(f"Evaluation failed outcome threshold: classified as '{outcome_classification}'.")
@@ -318,9 +450,15 @@ class HybridJudge:
             passed=passed,
             outcome_classification=outcome_classification,
             grounding_score=round(final_grounding, 2),
+            grounding_pass=grounding_pass,
+            grounding_explanation=grounding_expl,
             factual_correctness=round(final_factual, 2),
+            factual_pass=factual_pass,
+            factual_explanation=factual_expl,
+            refusal_correctness=round(final_refusal, 2),
+            refusal_pass=refusal_pass,
+            refusal_explanation=refusal_expl,
             citation_correctness=round(citation_score, 2),
-            refusal_correctness=round(refusal_score, 2),
             relevance_score=round(final_relevance, 2),
             output_contract_compliance=round(contract_score, 2),
             verdict_confidence=round(verdict_confidence, 2),
@@ -388,6 +526,10 @@ class HybridJudge:
         avg_relevance = round(sum(r.relevance_score for r in results) / max(1, total), 3)
         avg_contract = round(sum(r.output_contract_compliance for r in results) / max(1, total), 3)
 
+        grounding_pass_rate = round(sum(1 for r in results if r.grounding_pass) / max(1, total), 3)
+        factual_pass_rate = round(sum(1 for r in results if r.factual_pass) / max(1, total), 3)
+        refusal_pass_rate = round(sum(1 for r in results if r.refusal_pass) / max(1, total), 3)
+
         status = "PASS" if pass_rate >= 0.85 else ("NEEDS_OPTIMIZATION" if pass_rate >= 0.60 else "FAIL")
 
         return IterationScorecard(
@@ -398,9 +540,12 @@ class HybridJudge:
             pass_rate=pass_rate,
             metric_breakdown={
                 "grounding": avg_grounding,
+                "grounding_pass_rate": grounding_pass_rate,
                 "factual_correctness": avg_factual,
-                "citation_correctness": avg_citation,
+                "factual_pass_rate": factual_pass_rate,
                 "refusal_correctness": avg_refusal,
+                "refusal_pass_rate": refusal_pass_rate,
+                "citation_correctness": avg_citation,
                 "relevance": avg_relevance,
                 "output_contract_compliance": avg_contract
             },

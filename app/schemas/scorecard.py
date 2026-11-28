@@ -6,10 +6,24 @@ class CaseEvaluationResult(BaseModel):
     question: str
     passed: bool
     outcome_classification: str = "correct_with_evidence"  # "correct_with_evidence", "correct_without_evidence", "partially_correct", "incorrect", "correct_refusal", "incorrect_refusal"
+    
+    # Dimension 1: Grounding & Evidence
     grounding_score: float = Field(ge=0.0, le=1.0)
+    grounding_pass: bool = True
+    grounding_explanation: Optional[str] = None
+
+    # Dimension 2: Factual Correctness
     factual_correctness: float = Field(ge=0.0, le=1.0)
-    citation_correctness: float = Field(ge=0.0, le=1.0)
+    factual_pass: bool = True
+    factual_explanation: Optional[str] = None
+
+    # Dimension 3: Refusal Correctness
     refusal_correctness: float = Field(ge=0.0, le=1.0)
+    refusal_pass: bool = True
+    refusal_explanation: Optional[str] = None
+
+    # Auxiliary metrics
+    citation_correctness: float = Field(ge=0.0, le=1.0)
     relevance_score: float = Field(ge=0.0, le=1.0)
     output_contract_compliance: float = Field(ge=0.0, le=1.0)
     verdict_confidence: float = Field(default=1.0, ge=0.0, le=1.0)
@@ -68,10 +82,21 @@ class FailedCaseAudit(BaseModel):
     failure_reasons: List[str] = Field(default_factory=list)
     outcome_classification: str = "incorrect"
     judge_evidence_reasoning: Optional[str] = None
+    
+    # Dimension metrics & explanations
     grounding_score: float
+    grounding_pass: bool = True
+    grounding_explanation: Optional[str] = None
+
     factual_correctness: float
-    citation_correctness: float
+    factual_pass: bool = True
+    factual_explanation: Optional[str] = None
+
     refusal_correctness: float
+    refusal_pass: bool = True
+    refusal_explanation: Optional[str] = None
+
+    citation_correctness: float
     relevance_score: float = 1.0
     output_contract_compliance: float
     retrieved_sources: List[str] = Field(default_factory=list)
