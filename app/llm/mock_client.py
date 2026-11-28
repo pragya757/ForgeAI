@@ -2552,9 +2552,9 @@ class MockLLMClient(BaseLLMClient):
                     "The weekly maintenance window is scheduled every Sunday from 06:00 to 10:00, during which production lines are stopped.\n"
                     f"[Source: {mfg_tag}, Page: 1]"
                 )
-            elif "incoming" in user_part and ("sample size" in user_part or "delivery lot" in user_part or "raw materials" in user_part):
+            elif ("sample size" in user_part and "lot" in user_part) or ("incoming" in user_part and any(w in user_part for w in ["sample", "inspection", "lot", "delivery"])):
                 return (
-                    "Incoming material inspection samples five (5) units from each delivery lot. If one or more sampled units fail a specified check, the lot is placed on HOLD pending expanded inspection.\n"
+                    "Incoming material inspection samples five (5) units from each delivery lot (5 units per delivery lot). If one or more sampled units fail a specified check, the lot is placed on HOLD pending expanded inspection.\n"
                     f"[Source: {mfg_tag}, Page: 1]"
                 )
             elif "in-process" in user_part or ("50 units" in user_part and "inspection" in user_part) or ("first 5" in user_part and "changeover" in user_part):

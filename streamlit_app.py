@@ -467,7 +467,7 @@ with st.sidebar:
         Returns single-source active run context to guarantee absolute isolation
         between custom document uploads and pre-built demonstration presets.
         """
-        is_custom = st.session_state.get("is_custom_upload_active", False)
+        is_custom = st.session_state.get("is_custom_upload_active", False) or (preset_choice == "Custom Agent Build")
         last_run = st.session_state.get("last_run")
         loaded_demo = st.session_state.get("loaded_demo")
 
@@ -483,8 +483,8 @@ with st.sidebar:
                 run_data = _load_artifacts_from_dir(artifacts_dir)
 
             run_id = st.session_state.get("active_run_id") or f"CUSTOM-{session_id}"
-            agent_name = st.session_state.get("active_agent_name") or "University Regulations Assistant"
-            domain = st.session_state.get("active_domain") or "Higher Education Academic Affairs"
+            agent_name = st.session_state.get("active_agent_name") or "Custom Agent"
+            domain = st.session_state.get("active_domain") or "Custom Domain"
             source = st.session_state.get("active_run_source") or f"Custom Ingestion ({doc_folder})"
             timestamp = st.session_state.get("active_run_timestamp") or "Custom Session Active"
 
@@ -502,14 +502,15 @@ with st.sidebar:
                 "artifacts_dir": artifacts_dir
             }
         else:
+            clean_tag = preset_choice.split(":")[0].strip().replace(" ", "_").upper()
             run_data = last_run or loaded_demo
-            run_id = st.session_state.get("active_run_id", "DEMO-HR_POLICY")
-            agent_name = st.session_state.get("active_agent_name", "HR Policy Assistant")
-            domain = st.session_state.get("active_domain", "Human Resources")
-            source = st.session_state.get("active_run_source", "Pre-Built Artifacts")
-            timestamp = st.session_state.get("active_run_timestamp", "Pre-Built Benchmark Artifacts")
-            doc_folder = st.session_state.get("doc_folder", "demos/hr_assistant/documents")
-            artifacts_dir = st.session_state.get("artifacts_dir", "demos/hr_assistant/artifacts")
+            run_id = st.session_state.get("active_run_id") or f"DEMO-{clean_tag}"
+            agent_name = st.session_state.get("active_agent_name") or active_preset["domain"] + " Assistant"
+            domain = st.session_state.get("active_domain") or active_preset["domain"]
+            source = st.session_state.get("active_run_source") or f"Pre-Built Artifacts ({active_preset['artifacts']})"
+            timestamp = st.session_state.get("active_run_timestamp") or "Pre-Built Benchmark Artifacts"
+            doc_folder = st.session_state.get("doc_folder") or active_preset["docs"]
+            artifacts_dir = st.session_state.get("artifacts_dir") or active_preset["artifacts"]
 
             return {
                 "mode": "preset",
@@ -574,7 +575,7 @@ with st.sidebar:
         elif "loaded_demo" not in st.session_state and "last_run" not in st.session_state:
             _load_artifacts_to_session(active_preset["artifacts"], active_preset["docs"], preset_choice, active_preset["domain"])
     else:
-        st.info("📁 **Custom Document Ingestion Active**\nPreset auto-loading suspended.")
+        st.warning("⚠️ **Isolated Custom Session Active**\nPreset selection is NOT controlling this session. Artifacts and knowledge corpus are strictly isolated to custom uploads.")
         if st.button("⬅️ Discard Custom Upload & Return to Preset"):
             st.session_state["is_custom_upload_active"] = False
             st.session_state["active_ingestion_result"] = None
@@ -614,8 +615,8 @@ with st.sidebar:
             pass
 
         llm_options = [
-            "Deterministic Engine (Mock / Zero-Key Demo)",
-            "OpenAI API / Compatible",
+            "Deterministic Mock (Simulated)",
+            "OpenAI-compatible API",
             "Local Ollama"
         ]
 
@@ -634,33 +635,36 @@ with st.sidebar:
         )
 
         active_llm = None
-        if selected_engine == "Deterministic Engine (Mock / Zero-Key Demo)":
-            st.caption("🟢 **Active Engine:** Built-in deterministic simulation. Fully executes all 7 pipeline stages with zero external keys or daemons. Recommended for cloud demos.")
+        if selected_engine == "Deterministic Mock (Simulated)":
+            st.caption("ℹ️ **Simulated Deterministic Engine:** Operates locally with pre-computed models; does not call external LLM endpoints. Recommended for offline tests and zero-key cloud demonstrations.")
             active_llm = MockLLMClient()
-        elif selected_engine == "OpenAI API / Compatible":
+        elif selected_engine == "OpenAI-compatible API":
             api_key_default = os.getenv("OPENAI_API_KEY") or secret_key or ""
             entered_api_key = st.text_input("OpenAI API Key", value=api_key_default, type="password", help="Enter OpenAI or compatible API key")
             entered_model = st.text_input("Model Name", value=os.getenv("OPENAI_MODEL", "gpt-4o-mini"))
             entered_base = st.text_input("API Base URL (Optional)", value=os.getenv("OPENAI_API_BASE", ""), placeholder="e.g. https://api.openai.com/v1")
-            if entered_api_key.strip():
+            if not entered_api_key.strip():
+                st.error("❌ Configuration Error: OpenAI API Key is missing. Enter a valid API key to use this real provider.")
+                active_llm = None
+            else:
                 active_llm = OpenAICompatibleClient(
                     api_base=entered_base.strip() if entered_base.strip() else None,
                     api_key=entered_api_key.strip(),
                     model=entered_model.strip() if entered_model.strip() else "gpt-4o-mini"
                 )
-                st.caption(f"🟢 **Cloud LLM Configured:** `{entered_model}`")
-            else:
-                st.warning("⚠️ Enter an API key or switch to Deterministic Engine.")
+                st.caption(f"🟢 **Cloud LLM Connected:** `{entered_model}`")
         elif selected_engine == "Local Ollama":
             entered_url = st.text_input("Ollama Base URL", value=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"))
             entered_ollama_model = st.text_input("Ollama Model", value=os.getenv("OLLAMA_MODEL", "llama3.2"))
             if not ollama_online:
-                st.error("⚠️ Local Ollama is unreachable at localhost:11434. Streamlit Cloud cannot reach localhost daemons. Please switch to 'Deterministic Engine' above for cloud demos.")
+                st.error(f"❌ Connection Error: Local Ollama service is unavailable at {entered_url}. Ensure 'ollama serve' is running or select another provider.")
+                active_llm = None
             else:
                 active_llm = OllamaClient(base_url=entered_url, model=entered_ollama_model)
-                st.caption(f"🟢 **Connected to Ollama:** `{entered_ollama_model}`")
+                st.caption(f"🟢 **Connected to Local Ollama:** `{entered_ollama_model}`")
 
         st.session_state["active_llm"] = active_llm
+        st.session_state["selected_engine_name"] = selected_engine
 
     st.divider()
 
@@ -934,8 +938,9 @@ with tabs[0]:
             clarification_answers = {}
             if st.button("🔍 Generate Clarifying Questions", width="stretch"):
                 current_llm = st.session_state.get("active_llm")
+                engine_name = st.session_state.get("selected_engine_name", "Selected LLM Engine")
                 if current_llm is None:
-                    st.error("⚠️ The selected LLM provider is not configured or unreachable. Please configure it in the sidebar or select 'Deterministic Engine' to proceed.")
+                    st.error(f"❌ Execution Blocked: '{engine_name}' is selected but not properly configured or unreachable. In strict adherence to ForgeAI's zero-silent-fallback policy, execution is halted rather than silently falling back to simulation. Please configure the provider in the sidebar or select 'Deterministic Mock (Simulated)'.")
                 elif os.path.exists(doc_folder_input):
                     with st.spinner("Analyzing brief against knowledge corpus..."):
                         tmp_factory = ForgeAIFactory(llm_client=current_llm)
@@ -964,8 +969,9 @@ with tabs[0]:
     # Launch Pipeline Button
     if st.button("🚀 Run Autonomous Agent Factory Pipeline", type="primary", width="stretch"):
         current_llm = st.session_state.get("active_llm")
+        engine_name = st.session_state.get("selected_engine_name", "Selected LLM Engine")
         if current_llm is None:
-            st.error("⚠️ The selected LLM provider is not configured or unreachable. Please configure it in the sidebar or select 'Deterministic Engine' to proceed.")
+            st.error(f"❌ Execution Blocked: '{engine_name}' is selected but not properly configured or unreachable. In strict adherence to ForgeAI's zero-silent-fallback policy, execution is halted rather than silently falling back to simulation. Please configure the provider in the sidebar or select 'Deterministic Mock (Simulated)'.")
         elif not os.path.exists(doc_folder_input):
             st.error(f"Document directory '{doc_folder_input}' does not exist.")
         else:
@@ -1451,26 +1457,31 @@ with tabs[7]:
             with st.chat_message("user"):
                 st.markdown(active_query)
 
-            with st.spinner("Agent retrieving knowledge chunks and synthesizing grounded answer..."):
-                current_llm = st.session_state.get("active_llm")
-                runner = GenericChatRunner(definition_path=agent_def_path, doc_folder=agent_doc_path, llm_client=current_llm)
-                chat_resp = runner.ask(active_query)
+            current_llm = st.session_state.get("active_llm")
+            if current_llm is None:
+                engine_name = st.session_state.get("selected_engine_name", "Selected LLM Engine")
+                with st.chat_message("assistant"):
+                    st.error(f"❌ Execution Blocked: '{engine_name}' is selected but not properly configured or unreachable. In strict adherence to ForgeAI's zero-silent-fallback policy, chat generation is halted rather than silently falling back to simulation. Please configure the provider in the sidebar or select 'Deterministic Mock (Simulated)'.")
+            else:
+                with st.spinner("Agent retrieving knowledge chunks and synthesizing grounded answer..."):
+                    runner = GenericChatRunner(definition_path=agent_def_path, doc_folder=agent_doc_path, llm_client=current_llm)
+                    chat_resp = runner.ask(active_query)
 
-            with st.chat_message("assistant"):
-                st.markdown(chat_resp.answer)
-                if chat_resp.citations:
-                    st.caption(f"📚 **Citations:** {', '.join(chat_resp.citations)}")
-                if chat_resp.tool_calls:
-                    st.info(f"🛠️ **Authorized Tools Executed:** {[tc.get('tool', 'tool') for tc in chat_resp.tool_calls]}")
-                if chat_resp.refused:
-                    st.warning("🛡️ **Refusal Guardrail Triggered:** Request identified as out-of-scope or ungrounded.")
+                with st.chat_message("assistant"):
+                    st.markdown(chat_resp.answer)
+                    if chat_resp.citations:
+                        st.caption(f"📚 **Citations:** {', '.join(chat_resp.citations)}")
+                    if chat_resp.tool_calls:
+                        st.info(f"🛠️ **Authorized Tools Executed:** {[tc.get('tool', 'tool') for tc in chat_resp.tool_calls]}")
+                    if chat_resp.refused:
+                        st.warning("🛡️ **Refusal Guardrail Triggered:** Request identified as out-of-scope or ungrounded.")
 
-            st.session_state["live_chat_history"].append({
-                "role": "assistant",
-                "content": chat_resp.answer,
-                "citations": chat_resp.citations,
-                "tool_calls": chat_resp.tool_calls,
-                "refused": chat_resp.refused
-            })
+                st.session_state["live_chat_history"].append({
+                    "role": "assistant",
+                    "content": chat_resp.answer,
+                    "citations": chat_resp.citations,
+                    "tool_calls": chat_resp.tool_calls,
+                    "refused": chat_resp.refused
+                })
     else:
         st.warning(f"Agent definition file not found at '{agent_def_path}'. Run an agent build in Step 1 first.")
