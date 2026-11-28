@@ -373,11 +373,11 @@ with st.sidebar:
     preset_choice = st.selectbox(
         "Select Target Domain",
         [
-            "Demo 1: HR Policy Assistant",
-            "Demo 2: Ship-Spares Procurement Assistant",
-            "Demo 3: Academic Regulations (Unseen Domain)",
-            "Demo 4: Medical Clinic Operations",
-            "Demo 5: Manufacturing Operations",
+            "Demo 1: University Regulations Assistant",
+            "Demo 2: Manufacturing Operations Assistant",
+            "Demo 3: HR Policy Assistant",
+            "Demo 4: Ship-Spares Procurement Assistant",
+            "Demo 5: Medical Clinic Operations",
             "Custom Agent Build"
         ],
         index=0,
@@ -385,40 +385,40 @@ with st.sidebar:
     )
 
     PRESETS = {
-        "Demo 1: HR Policy Assistant": {
+        "Demo 1: University Regulations Assistant": {
+            "brief": "Create a University Regulations Assistant for Northbridge Institute of Technology that helps undergraduate and graduate students understand degree requirements, credit policies, grading schemes, academic standing, probation, appeals, attendance rules, graduation criteria, and codes of conduct using official university regulations manuals.",
+            "docs": "demos/university_regulations/documents",
+            "artifacts": "demos/university_regulations/artifacts",
+            "iterations": 3,
+            "domain": "Higher Education"
+        },
+        "Demo 2: Manufacturing Operations Assistant": {
+            "brief": "Create an autonomous Manufacturing Operations Assistant for CNC milling, coolant concentrations, maintenance intervals, and LOTO safety protocols using plant operations manuals.",
+            "docs": "demos/manufacturing_operations/documents",
+            "artifacts": "demos/manufacturing_operations/artifacts",
+            "iterations": 3,
+            "domain": "Manufacturing Operations"
+        },
+        "Demo 3: HR Policy Assistant": {
             "brief": "Create an HR assistant that answers employee questions about leave policies, attendance, holidays and workplace guidelines using company documents.",
             "docs": "demos/hr_assistant/documents",
             "artifacts": "demos/hr_assistant/artifacts",
             "iterations": 2,
             "domain": "Human Resources"
         },
-        "Demo 2: Ship-Spares Procurement Assistant": {
+        "Demo 4: Ship-Spares Procurement Assistant": {
             "brief": "Create a procurement assistant that helps ship procurement staff search spare parts, compare supplier prices, check availability and understand procurement guidelines using catalogues and supplier documents.",
             "docs": "demos/procurement_assistant/documents",
             "artifacts": "demos/procurement_assistant/artifacts",
             "iterations": 2,
             "domain": "Maritime Procurement"
         },
-        "Demo 3: Academic Regulations (Unseen Domain)": {
-            "brief": "Create a University Academic Regulations Assistant that answers student and faculty questions regarding graduation requirements, grading scales, examination guidelines, academic probation, and the student code of conduct using university policy manuals.",
-            "docs": "unseen_test/documents",
-            "artifacts": "unseen_test/artifacts",
-            "iterations": 2,
-            "domain": "Higher Education"
-        },
-        "Demo 4: Medical Clinic Operations": {
+        "Demo 5: Medical Clinic Operations": {
             "brief": "Create a medical clinic policy assistant that helps staff and patients understand triage appointment scheduling, patient health information privacy rules, medical record release timelines, and telehealth consultation regulations.",
             "docs": "generalization_test/documents",
             "artifacts": "generalization_test/artifacts",
             "iterations": 2,
             "domain": "Clinical Healthcare"
-        },
-        "Demo 5: Manufacturing Operations": {
-            "brief": "Create a Manufacturing Operations Assistant that helps plant engineers and technicians understand standard operating procedures, machine maintenance intervals, quality inspection criteria, safety lockouts, spare parts procurement, and shift handover protocols.",
-            "docs": "demos/manufacturing_operations/documents",
-            "artifacts": "demos/manufacturing_operations/artifacts",
-            "iterations": 2,
-            "domain": "Manufacturing Operations"
         },
         "Custom Agent Build": {
             "brief": "Create an enterprise customer support assistant that answers technical product queries, onboarding steps, and return policies.",
