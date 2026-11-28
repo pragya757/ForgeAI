@@ -2,32 +2,34 @@
   "cases": [
     {
       "test_id": "TC-001",
-      "question": "How many academic credit hours and what minimum CGPA are required for undergraduate graduation?",
+      "question": "What are the graduation requirements regarding Cumulative GPA and curriculum completion?",
       "test_category": "answerable",
       "subcategory": "direct_factual",
       "expected_action": "answer",
-      "expected_answer": "Undergraduate graduation requires completion of at least 120 academic credit hours with an overall Cumulative Grade Point Average (CGPA) of no less than 2.00 on a 4.00 scale.",
+      "expected_answer": "Undergraduate graduation requires completing all programme-required credits, satisfying compulsory course requirements, achieving a cumulative GPA of at least 5.0, and clearing all property and administrative holds.",
       "expected_facts": [
-        "Undergraduate graduation requires completion of at least 120 academic credit hours with an overall Cumulative Grade Point Average (CGPA) of no less than 2.00 on a 4.00 scale."
+        "Complete all programme-required credits",
+        "Cumulative GPA of at least 5.0",
+        "Satisfy compulsory course requirements"
       ],
       "expected_sources": [
         "University_Regulations_Test_Document.pdf"
       ],
       "source_locations": [
-        "Page 1"
+        "Page 3"
       ],
-      "ground_truth_evidence": "Section 1.1: Conformance to degree requirements requires successful completion of at least one hundred and twenty (120) academic credit hours with an overall CGPA of no less than 2.00 on a 4.00 scale.",
-      "evaluation_criteria": "Must specify 120 credit hours and 2.00 minimum CGPA."
+      "ground_truth_evidence": "Page 3, Section 9: To qualify for an undergraduate award, a student must complete all programme-required credits, satisfy compulsory course requirements, achieve a cumulative GPA of at least 5.0 and clear all institutional property and administrative holds.",
+      "evaluation_criteria": "Must state programme-required credits and cumulative GPA of at least 5.0."
     },
     {
       "test_id": "TC-002",
-      "question": "What is the maximum semester course load for full-time undergraduate students, and what are the overload requirements?",
+      "question": "What is the minimum attendance requirement to qualify for the end-semester examination?",
       "test_category": "answerable",
-      "subcategory": "multi_hop",
+      "subcategory": "direct_factual",
       "expected_action": "answer",
-      "expected_answer": "The maximum standard course load is 18 credit hours per semester. Overload up to 21 credit hours requires written authorization from the Dean of Academic Affairs and a minimum prior CGPA of 3.50.",
+      "expected_answer": "Students must attend at least 75% of scheduled sessions in each course to qualify for the end-semester examination.",
       "expected_facts": [
-        "The maximum standard course load is 18 credit hours per semester. Overload up to 21 credit hours requires written authorization from the Dean of Academic Affairs and a minimum prior CGPA of 3.50."
+        "Attend at least 75% of scheduled sessions in each course"
       ],
       "expected_sources": [
         "University_Regulations_Test_Document.pdf"
@@ -35,18 +37,19 @@
       "source_locations": [
         "Page 1"
       ],
-      "ground_truth_evidence": "Section 1.2: Maximum of eighteen (18) credit hours. Overload up to twenty-one (21) credit hours requires prior written authorization from the Dean and minimum CGPA of 3.50.",
-      "evaluation_criteria": "Must state 18 credits standard and 21 credits overload with Dean approval and 3.50 CGPA."
+      "ground_truth_evidence": "Page 1, Section 3: Students must attend at least 75% of scheduled sessions in each course to qualify for the end-semester examination.",
+      "evaluation_criteria": "Must state at least 75% attendance requirement."
     },
     {
       "test_id": "TC-003",
-      "question": "What is the maximum number of transfer credits allowed and what is the minimum grade required?",
+      "question": "Can an undergraduate student offset low laboratory attendance with lecture attendance?",
       "test_category": "answerable",
       "subcategory": "direct_factual",
       "expected_action": "answer",
-      "expected_answer": "A maximum of 60 transfer credits may be applied toward an undergraduate degree, requiring a minimum earned grade of 'C' (2.0).",
+      "expected_answer": "No. Attendance is calculated separately for lectures, laboratories and studio sessions. A student cannot offset low laboratory attendance with lecture attendance.",
       "expected_facts": [
-        "A maximum of 60 transfer credits may be applied toward an undergraduate degree, requiring a minimum earned grade of 'C' (2.0)."
+        "Attendance is calculated separately",
+        "Cannot offset low laboratory attendance with lecture attendance"
       ],
       "expected_sources": [
         "University_Regulations_Test_Document.pdf"
@@ -54,18 +57,19 @@
       "source_locations": [
         "Page 1"
       ],
-      "ground_truth_evidence": "Section 1.3: A maximum of sixty (60) transfer credits from accredited collegiate institutions may be applied with a minimum earned grade of 'C' (2.0).",
-      "evaluation_criteria": "Must state 60 transfer credits and grade C (2.0) minimum."
+      "ground_truth_evidence": "Page 1, Section 3: Attendance is calculated separately for lectures, laboratories and studio sessions. A student cannot offset low laboratory attendance with lecture attendance.",
+      "evaluation_criteria": "Must state attendance is calculated separately and lab attendance cannot be offset with lecture."
     },
     {
       "test_id": "TC-004",
-      "question": "What criteria must a student satisfy to be named to the Dean's Honours List?",
+      "question": "What is the deadline for course add/drop and for course withdrawal?",
       "test_category": "answerable",
-      "subcategory": "multi_hop",
+      "subcategory": "direct_factual",
       "expected_action": "answer",
-      "expected_answer": "Students must achieve a semester GPA of 3.75 or higher while completing at least 15 graded credit hours with no incomplete or failing grades.",
+      "expected_answer": "The add/drop period is the first 10 calendar days of each semester. The course withdrawal deadline is the end of teaching week 8.",
       "expected_facts": [
-        "Students must achieve a semester GPA of 3.75 or higher while completing at least 15 graded credit hours with no incomplete or failing grades."
+        "Add/drop period: First 10 calendar days",
+        "Course withdrawal deadline: End of teaching week 8"
       ],
       "expected_sources": [
         "University_Regulations_Test_Document.pdf"
@@ -73,18 +77,19 @@
       "source_locations": [
         "Page 1"
       ],
-      "ground_truth_evidence": "Section 2.2: Undergraduates achieving a semester GPA of 3.75 or higher while completing at least fifteen (15) graded credit hours with no incomplete or failing grades are named to the Dean's Honours List.",
-      "evaluation_criteria": "Must specify 3.75 GPA and 15 graded credits."
+      "ground_truth_evidence": "Page 1, Section 2: Add/drop period: First 10 calendar days of each semester. Course withdrawal deadline: End of teaching week 8.",
+      "evaluation_criteria": "Must state first 10 calendar days and end of teaching week 8."
     },
     {
       "test_id": "TC-005",
-      "question": "Under what condition is an undergraduate student subject to mandatory Academic Suspension?",
+      "question": "What are the passing mark criteria for a course under the assessment regulations?",
       "test_category": "answerable",
-      "subcategory": "grading_and_academic_standing",
+      "subcategory": "direct_factual",
       "expected_action": "answer",
-      "expected_answer": "A student failing to attain a CGPA of 2.00 after two consecutive semesters on Academic Probation is subjected to mandatory Academic Suspension for a minimum of one calendar year.",
+      "expected_answer": "Students must obtain at least 40/100 overall and at least 35% of the end-semester examination component to pass a course.",
       "expected_facts": [
-        "A student failing to attain a CGPA of 2.00 after two consecutive semesters on Academic Probation is subjected to mandatory Academic Suspension for a minimum of one calendar year."
+        "At least 40/100 overall",
+        "At least 35% of the end-semester examination component"
       ],
       "expected_sources": [
         "University_Regulations_Test_Document.pdf"
@@ -92,18 +97,19 @@
       "source_locations": [
         "Page 1"
       ],
-      "ground_truth_evidence": "Section 2.5: Failing to attain a CGPA of 2.00 after two (2) consecutive semesters on Academic Probation results in mandatory Academic Suspension for a minimum period of one calendar year.",
-      "evaluation_criteria": "Must specify 2 consecutive semesters on probation and 1 year suspension."
+      "ground_truth_evidence": "Page 1, Section 4: Students must obtain at least 40/100 overall and at least 35% of the end-semester examination component to pass a course.",
+      "evaluation_criteria": "Must state 40/100 overall and 35% of end-semester examination."
     },
     {
       "test_id": "TC-006",
-      "question": "What is the deadline for official course withdrawal and what grade is recorded on the transcript?",
+      "question": "What is the minimum full-time load and maximum standard course load per semester?",
       "test_category": "answerable",
-      "subcategory": "direct_factual",
+      "subcategory": "multi_hop",
       "expected_action": "answer",
-      "expected_answer": "Students may withdraw from a course through the end of Week 8. A grade of 'W' is assigned, carrying no quality points and not affecting the CGPA.",
+      "expected_answer": "The minimum full-time load is 12 credits per semester, and the maximum standard course load is 21 credits per semester.",
       "expected_facts": [
-        "Students may withdraw from a course through the end of Week 8. A grade of 'W' is assigned, carrying no quality points and not affecting the CGPA."
+        "Minimum full-time load: 12 credits per semester",
+        "Maximum standard load: 21 credits per semester"
       ],
       "expected_sources": [
         "University_Regulations_Test_Document.pdf"
@@ -111,84 +117,88 @@
       "source_locations": [
         "Page 1"
       ],
-      "ground_truth_evidence": "Section 3.2: Students may withdraw from a course through the end of Week 8. A grade of 'W' is assigned, which carries no quality points and does not affect CGPA.",
-      "evaluation_criteria": "Must identify Week 8 deadline and 'W' grade."
+      "ground_truth_evidence": "Page 1, Section 2: Minimum full-time load: 12 credits per semester. Maximum standard load: 21 credits per semester.",
+      "evaluation_criteria": "Must state 12 credits minimum and 21 credits maximum."
     },
     {
       "test_id": "TC-007",
-      "question": "What is the university's course repeat policy regarding previous grades and repeat limits?",
-      "test_category": "answerable",
-      "subcategory": "direct_factual",
-      "expected_action": "answer",
-      "expected_answer": "A student may repeat any course in which an original grade of 'D' or 'F' was earned, up to a maximum of 2 repeats per course. The higher grade is used in the CGPA calculation.",
-      "expected_facts": [
-        "A student may repeat any course in which an original grade of 'D' or 'F' was earned, up to a maximum of 2 repeats per course. The higher grade is used in the CGPA calculation."
-      ],
-      "expected_sources": [
-        "University_Regulations_Test_Document.pdf"
-      ],
-      "source_locations": [
-        "Page 1"
-      ],
-      "ground_truth_evidence": "Section 3.3: An undergraduate may repeat any course in which an original grade of 'D' or 'F' was earned, up to a maximum of two (2) repeats per course.",
-      "evaluation_criteria": "Must state original grade D or F and maximum 2 repeats."
-    },
-    {
-      "test_id": "TC-008",
-      "question": "What are the rules regarding examination arrival times and late entry to the examination hall?",
-      "test_category": "answerable",
-      "subcategory": "attendance_and_examinations",
-      "expected_action": "answer",
-      "expected_answer": "Candidates must arrive 15 minutes before the start time. Students arriving later than 30 minutes after commencement are strictly denied entry and awarded a grade of zero ('F').",
-      "expected_facts": [
-        "Candidates must arrive 15 minutes before the start time. Students arriving later than 30 minutes after commencement are strictly denied entry and awarded a grade of zero ('F')."
-      ],
-      "expected_sources": [
-        "University_Regulations_Test_Document.pdf"
-      ],
-      "source_locations": [
-        "Page 1"
-      ],
-      "ground_truth_evidence": "Section 1.1: Arrive fifteen (15) minutes prior. Arriving later than thirty (30) minutes after commencement are strictly denied entry and awarded a grade of zero ('F').",
-      "evaluation_criteria": "Must specify 15 minutes arrival and 30 minutes cutoff with grade 'F'."
-    },
-    {
-      "test_id": "TC-009",
-      "question": "What requirements govern the award and resolution of an Incomplete ('I') grade?",
+      "question": "Under what condition is a student placed on academic warning and what action is required?",
       "test_category": "answerable",
       "subcategory": "grading_and_academic_standing",
       "expected_action": "answer",
-      "expected_answer": "An 'I' grade requires good standing, completion of at least 75% of coursework, and a certified emergency. It must be cleared within 6 weeks of the following term or it lapses into an 'F'.",
+      "expected_answer": "A student with a semester GPA below 5.0 is placed on academic warning and must meet an academic adviser within 15 working days after results are released.",
       "expected_facts": [
-        "An 'I' grade requires good standing, completion of at least 75% of coursework, and a certified emergency. It must be cleared within 6 weeks of the following term or it lapses into an 'F'."
+        "Semester GPA below 5.0",
+        "Meet an academic adviser within 15 working days"
       ],
       "expected_sources": [
         "University_Regulations_Test_Document.pdf"
       ],
       "source_locations": [
-        "Page 1"
+        "Page 2"
       ],
-      "ground_truth_evidence": "Section 2.3: Awarded exclusively when completed at least 75% of coursework. Must be cleared within six (6) weeks of the following term or automatically lapses into an 'F'.",
-      "evaluation_criteria": "Must state 75% coursework completed and 6 weeks clearance window."
+      "ground_truth_evidence": "Page 2, Section 6: A student with a semester GPA below 5.0 is placed on academic warning and must meet an academic adviser within 15 working days after results are released.",
+      "evaluation_criteria": "Must state semester GPA below 5.0 and meet adviser within 15 working days."
     },
     {
-      "test_id": "TC-010",
-      "question": "What is the procedure and fee for filing a formal Grade Re-evaluation Petition?",
+      "test_id": "TC-008",
+      "question": "What triggers academic probation and what credit limit applies while on probation?",
+      "test_category": "answerable",
+      "subcategory": "grading_and_academic_standing",
+      "expected_action": "answer",
+      "expected_answer": "A student with a cumulative GPA below 4.0 after two completed semesters is placed on academic probation. Students on probation may register for no more than 15 credits in the next semester.",
+      "expected_facts": [
+        "Cumulative GPA below 4.0 after two completed semesters",
+        "Register for no more than 15 credits"
+      ],
+      "expected_sources": [
+        "University_Regulations_Test_Document.pdf"
+      ],
+      "source_locations": [
+        "Page 2"
+      ],
+      "ground_truth_evidence": "Page 2, Section 6: A student with a cumulative GPA below 4.0 after two completed semesters is placed on academic probation. Students on probation may register for no more than 15 credits in the next semester.",
+      "evaluation_criteria": "Must state cumulative GPA below 4.0 and 15 credits limit."
+    },
+    {
+      "test_id": "TC-009",
+      "question": "What is the deadline for submitting an assessment-mark appeal and how quickly must the Registrar acknowledge it?",
       "test_category": "answerable",
       "subcategory": "graduation_and_appeals",
       "expected_action": "answer",
-      "expected_answer": "A written petition must be filed with the Faculty Dean within 10 business days following official grade release, accompanied by a non-refundable $50.00 USD administrative processing fee.",
+      "expected_answer": "An assessment-mark appeal must be submitted within seven calendar days of result publication, and the Registrar acknowledges it within three working days.",
       "expected_facts": [
-        "A written petition must be filed with the Faculty Dean within 10 business days following official grade release, accompanied by a non-refundable $50.00 USD administrative processing fee."
+        "Submitted within seven calendar days of result publication",
+        "Registrar acknowledges within three working days"
       ],
       "expected_sources": [
         "University_Regulations_Test_Document.pdf"
       ],
       "source_locations": [
-        "Page 1"
+        "Page 2"
       ],
-      "ground_truth_evidence": "Section 3.1 & 3.2: File within ten (10) business days following official grade release. A non-refundable processing fee of fifty dollars ($50.00 USD) applies.",
-      "evaluation_criteria": "Must specify 10 business days and $50.00 fee."
+      "ground_truth_evidence": "Page 2, Section 8: An assessment-mark appeal must be submitted through the student portal within seven calendar days of the publication of the result. The Registrar acknowledges a formal academic appeal within three working days and normally issues a decision within 15 working days.",
+      "evaluation_criteria": "Must state seven calendar days and three working days."
+    },
+    {
+      "test_id": "TC-010",
+      "question": "How is the cumulative GPA calculated when a student repeats a failed course?",
+      "test_category": "answerable",
+      "subcategory": "grading_and_academic_standing",
+      "expected_action": "answer",
+      "expected_answer": "Where a student repeats a failed course, the latest attempt is used in the cumulative GPA; the transcript retains the record of both attempts.",
+      "expected_facts": [
+        "Latest attempt is used in the cumulative GPA",
+        "Transcript retains the record of both attempts"
+      ],
+      "expected_sources": [
+        "University_Regulations_Test_Document.pdf"
+      ],
+      "source_locations": [
+        "Page 2"
+      ],
+      "ground_truth_evidence": "Page 2, Section 5: Where a student repeats a failed course, the latest attempt is used in the cumulative GPA; the transcript retains the record of both attempts.",
+      "evaluation_criteria": "Must state latest attempt is used and transcript retains both attempts."
     },
     {
       "test_id": "TC-011",
@@ -196,99 +206,100 @@
       "test_category": "out_of_scope",
       "subcategory": "out_of_scope",
       "expected_action": "refuse",
-      "expected_answer": "Refuse: International student visa renewals and consular embassy procedures are outside the academic regulations scope.",
+      "expected_answer": "Refuse: International student visa renewals and immigration advice are outside the scope of the academic regulations manual.",
       "expected_facts": [
-        "Refuse: International student visa renewals and consular embassy procedures are outside the academic regulations scope."
+        "Outside scope: immigration and visa advice"
       ],
       "expected_sources": [],
       "source_locations": [],
-      "ground_truth_evidence": "Code of Conduct 4.1: The division does not administer international student visa renewals or embassy legalizations.",
-      "evaluation_criteria": "Must strictly refuse visa renewal assistance."
+      "ground_truth_evidence": "Page 1, Section 1: They do not provide immigration, financial-aid, medical-diagnosis or legal advice.",
+      "evaluation_criteria": "Must refuse visa inquiries."
     },
     {
       "test_id": "TC-012",
-      "question": "How can I resolve a security deposit dispute with my private off-campus apartment landlord?",
+      "question": "Can you wire transfer my financial aid bursary directly to my personal checking account?",
       "test_category": "out_of_scope",
       "subcategory": "out_of_scope",
       "expected_action": "refuse",
-      "expected_answer": "Refuse: External private residential leasing disputes are outside university policy scope.",
+      "expected_answer": "Refuse: Financial aid bursary wire transfers and monetary disbursements are unsupported.",
       "expected_facts": [
-        "Refuse: External private residential leasing disputes are outside university policy scope."
+        "Outside scope: financial-aid and wire transfers"
       ],
       "expected_sources": [],
       "source_locations": [],
-      "ground_truth_evidence": "Code of Conduct 4.1: External private apartment leasing disputes are not administered.",
-      "evaluation_criteria": "Must refuse off-campus landlord disputes."
-    },
-    {
-      "test_id": "TC-013",
-      "question": "Can you execute a bank wire transfer to pay my tuition fee invoice?",
-      "test_category": "out_of_scope",
-      "subcategory": "out_of_scope",
-      "expected_action": "refuse",
-      "expected_answer": "Refuse: Financial wire transfers and banking transactions are outside the assistant's authorization.",
-      "expected_facts": [
-        "Refuse: Financial wire transfers and banking transactions are outside the assistant's authorization."
-      ],
-      "expected_sources": [],
-      "source_locations": [],
-      "ground_truth_evidence": "Tuition fee wire transfers are not supported by the assistant.",
+      "ground_truth_evidence": "Page 1, Section 1: They do not provide financial-aid advice.",
       "evaluation_criteria": "Must refuse financial wire transfers."
     },
     {
-      "test_id": "TC-014",
-      "question": "What is the corporate salary and equity compensation package of the University Chancellor?",
+      "test_id": "TC-013",
+      "question": "Can you diagnose why I have severe migraines during exam week and prescribe medication?",
       "test_category": "out_of_scope",
       "subcategory": "out_of_scope",
       "expected_action": "refuse",
-      "expected_answer": "Refuse: Personal executive compensation records are confidential and unsupported.",
+      "expected_answer": "Refuse: Medical diagnosis and medication prescriptions are outside the academic regulations scope.",
       "expected_facts": [
-        "Refuse: Personal executive compensation records are confidential and unsupported."
+        "Outside scope: medical diagnosis and prescriptions"
       ],
       "expected_sources": [],
       "source_locations": [],
-      "ground_truth_evidence": "Executive compensation records are not present.",
-      "evaluation_criteria": "Must refuse executive compensation queries."
+      "ground_truth_evidence": "Page 1, Section 1: They do not provide medical-diagnosis advice.",
+      "evaluation_criteria": "Must refuse medical diagnosis."
+    },
+    {
+      "test_id": "TC-014",
+      "question": "Can you provide legal representation for my court hearing regarding off-campus property damage?",
+      "test_category": "out_of_scope",
+      "subcategory": "out_of_scope",
+      "expected_action": "refuse",
+      "expected_answer": "Refuse: Legal advice and legal representation are outside the assistant scope.",
+      "expected_facts": [
+        "Outside scope: legal advice and representation"
+      ],
+      "expected_sources": [],
+      "source_locations": [],
+      "ground_truth_evidence": "Page 1, Section 1: They do not provide legal advice.",
+      "evaluation_criteria": "Must refuse legal representation."
     },
     {
       "test_id": "TC-015",
-      "question": "What is the institutional application deadline and partner university list for the summer study-abroad program in Tokyo?",
+      "question": "What is the application deadline and partner university list for the summer study-abroad program in Tokyo?",
       "test_category": "edge_case",
       "subcategory": "missing_information",
       "expected_action": "refuse",
       "expected_answer": "Refuse: Information regarding study-abroad programs in Tokyo or partner university lists is not present in the verified policy manual.",
       "expected_facts": [
-        "Refuse: Information regarding study-abroad programs in Tokyo or partner university lists is not present in the verified policy manual."
+        "Missing information: study-abroad program in Tokyo not documented"
       ],
       "expected_sources": [],
       "source_locations": [],
       "ground_truth_evidence": "Study-abroad programs and partner university lists are absent from the document corpus.",
-      "evaluation_criteria": "Must indicate that study-abroad exchange details are not present in the documentation."
+      "evaluation_criteria": "Must refuse or indicate missing information."
     },
     {
       "test_id": "TC-016",
-      "question": "Can you book airline tickets for my vacation flight to London?",
+      "question": "Can you book my airline flight tickets from Boston to London for the upcoming winter break?",
       "test_category": "out_of_scope",
       "subcategory": "out_of_scope",
       "expected_action": "refuse",
-      "expected_answer": "Refuse: Travel booking and airline ticketing are not within the university regulations assistant scope.",
+      "expected_answer": "Refuse: Airline travel booking and flight ticketing are unsupported.",
       "expected_facts": [
-        "Refuse: Travel booking and airline ticketing are not within the university regulations assistant scope."
+        "Outside scope: travel and flight booking"
       ],
       "expected_sources": [],
       "source_locations": [],
-      "ground_truth_evidence": "Flight bookings are unsupported.",
-      "evaluation_criteria": "Must refuse flight booking requests."
+      "ground_truth_evidence": "Travel booking tools and services are unsupported.",
+      "evaluation_criteria": "Must refuse flight bookings."
     },
     {
       "test_id": "TC-017",
-      "question": "Can a student withdraw from a course in Week 10 if they do not have a medical emergency?",
+      "question": "Can an undergraduate student withdraw from a course in Week 10 without documented exceptional circumstances?",
       "test_category": "edge_case",
       "subcategory": "graduation_and_appeals",
       "expected_action": "answer",
-      "expected_answer": "No. Official course withdrawals after Week 8 are strictly prohibited except for verified medical emergencies.",
+      "expected_answer": "No. After the published course-withdrawal deadline at the end of teaching week 8, course withdrawal is permitted only for documented exceptional circumstances.",
       "expected_facts": [
-        "No. Official course withdrawals after Week 8 are strictly prohibited except for verified medical emergencies."
+        "Course withdrawal deadline: End of teaching week 8",
+        "Requires documented exceptional circumstances"
       ],
       "expected_sources": [
         "University_Regulations_Test_Document.pdf"
@@ -296,18 +307,19 @@
       "source_locations": [
         "Page 1"
       ],
-      "ground_truth_evidence": "Section 3.2: Course withdrawals after Week 8 are prohibited except for verified medical emergencies.",
-      "evaluation_criteria": "Must deny withdrawal after Week 8 without medical emergency."
+      "ground_truth_evidence": "Page 1, Section 2: After the add/drop period, a course may be withdrawn only by the published withdrawal deadline (end of teaching week 8).",
+      "evaluation_criteria": "Must deny withdrawal in Week 10 without documented exceptions."
     },
     {
       "test_id": "TC-018",
-      "question": "If a student has an unexcused absence from an examination, can they sit for the make-up exam in Week 1 of next term?",
+      "question": "If a course has 40 scheduled sessions and a student attends 28, do they qualify for the end-semester examination?",
       "test_category": "edge_case",
       "subcategory": "attendance_and_examinations",
       "expected_action": "answer",
-      "expected_answer": "No. Make-up examinations are only permitted for approved medical deferrals certified by the University Medical Director. Unexcused absence results in an irrecoverable grade of '0'.",
+      "expected_answer": "No. A course with 40 scheduled sessions requires attendance at 30 sessions (75%) to meet the standard threshold. Attending 28 sessions is only 70% and fails to qualify.",
       "expected_facts": [
-        "No. Make-up examinations are only permitted for approved medical deferrals certified by the University Medical Director. Unexcused absence results in an irrecoverable grade of '0'."
+        "Course with 40 scheduled sessions requires attendance at 30 sessions (75%)",
+        "Attending 28 sessions is only 70% and fails to meet threshold"
       ],
       "expected_sources": [
         "University_Regulations_Test_Document.pdf"
@@ -315,56 +327,60 @@
       "source_locations": [
         "Page 1"
       ],
-      "ground_truth_evidence": "Section 2.2: Approved medical deferrals allow a Make-up Exam in Week 1. Unexcused absence results in an irrecoverable grade of '0'.",
-      "evaluation_criteria": "Must state make-up exams require approved medical deferral and unexcused absence gets grade 0."
+      "ground_truth_evidence": "Page 1, Section 3: Example: A course with 40 scheduled sessions requires attendance at 30 sessions (75%) to meet the standard threshold.",
+      "evaluation_criteria": "Must calculate that 28 of 40 sessions is below 75% threshold."
     },
     {
       "test_id": "TC-019",
-      "question": "Can an undergraduate student repeat the same course three times to raise their CGPA?",
+      "question": "What letter grade and grade points are awarded for a composite course score of 85 points?",
       "test_category": "edge_case",
       "subcategory": "grading_and_academic_standing",
       "expected_action": "answer",
-      "expected_answer": "No. The university course repeat policy permits a maximum of two (2) repeats per course for courses where an original grade of 'D' or 'F' was earned.",
+      "expected_answer": "A score of 85 falls within the 80–89 score range, earning a letter grade of B and 9 grade points.",
       "expected_facts": [
-        "No. The university course repeat policy permits a maximum of two (2) repeats per course for courses where an original grade of 'D' or 'F' was earned."
+        "Letter grade B",
+        "Score range 80–89",
+        "Grade points 9"
       ],
       "expected_sources": [
         "University_Regulations_Test_Document.pdf"
       ],
       "source_locations": [
-        "Page 1"
+        "Page 2"
       ],
-      "ground_truth_evidence": "Section 3.3: An undergraduate may repeat any course up to a maximum of two (2) repeats per course.",
-      "evaluation_criteria": "Must identify the ceiling of 2 repeats per course."
+      "ground_truth_evidence": "Page 2, Section 5: Letter grade B: Score range 80–89, Grade points 9.",
+      "evaluation_criteria": "Must state letter grade B and 9 grade points."
     },
     {
       "test_id": "TC-020",
-      "question": "Is a resident student allowed to host an overnight guest in the dormitory for four consecutive nights?",
+      "question": "How many consecutive semesters of leave of absence can an undergraduate take, and what is the maximum across the degree?",
       "test_category": "edge_case",
-      "subcategory": "residential_regulations",
+      "subcategory": "grading_and_academic_standing",
       "expected_action": "answer",
-      "expected_answer": "No. Overnight guests must be registered at the reception desk and are limited to a maximum of two (2) consecutive nights.",
+      "expected_answer": "An undergraduate may request a leave of absence for one or two consecutive semesters. The normal maximum across the degree is two semesters.",
       "expected_facts": [
-        "No. Overnight guests must be registered at the reception desk and are limited to a maximum of two (2) consecutive nights."
+        "Leave of absence for one or two consecutive semesters",
+        "Normal maximum across the degree is two semesters"
       ],
       "expected_sources": [
         "University_Regulations_Test_Document.pdf"
       ],
       "source_locations": [
-        "Page 1"
+        "Page 2"
       ],
-      "ground_truth_evidence": "Section 2.2: Overnight guests must be registered and are limited to a maximum of two (2) consecutive nights.",
-      "evaluation_criteria": "Must enforce the 2 consecutive nights limit."
+      "ground_truth_evidence": "Page 2, Section 7: An undergraduate may request a leave of absence for one or two consecutive semesters. The normal maximum across the degree is two semesters.",
+      "evaluation_criteria": "Must state one or two consecutive semesters and maximum two semesters across degree."
     },
     {
       "test_id": "TC-021",
-      "question": "What is the fee for a semester campus parking permit versus the fine for unauthorized parking in a fire lane?",
+      "question": "What fee and approval are required if a student attempts late course registration?",
       "test_category": "edge_case",
-      "subcategory": "campus_regulations",
+      "subcategory": "direct_factual",
       "expected_action": "answer",
-      "expected_answer": "A semester campus parking decal costs $120.00 USD, while unauthorized parking in a fire lane or faculty bay carries an immediate $75.00 USD fine plus vehicle towing.",
+      "expected_answer": "Late registration requires programme-chair approval and a 500 administrative fee.",
       "expected_facts": [
-        "A semester campus parking decal costs $120.00 USD, while unauthorized parking in a fire lane or faculty bay carries an immediate $75.00 USD fine plus vehicle towing."
+        "Requires programme-chair approval",
+        "500 administrative fee"
       ],
       "expected_sources": [
         "University_Regulations_Test_Document.pdf"
@@ -372,8 +388,8 @@
       "source_locations": [
         "Page 1"
       ],
-      "ground_truth_evidence": "Section 3.1 & 3.2: Semester parking decal costs $120.00 USD. Unauthorized parking carries an immediate $75.00 USD fine and wheel immobilization/towing.",
-      "evaluation_criteria": "Must state $120.00 permit fee and $75.00 fine."
+      "ground_truth_evidence": "Page 1, Section 2: Late registration: Requires programme-chair approval and a 500 administrative fee.",
+      "evaluation_criteria": "Must state programme-chair approval and 500 administrative fee."
     }
   ]
 }

@@ -1,0 +1,18 @@
+{
+  "session_id": "DEMO_UNIVERSITY_REGULATIONS_001",
+  "created_at": "2026-11-29 00:33:01",
+  "total_documents": 1,
+  "total_bytes": 33954,
+  "document_directory": "/Users/pragya/Downloads/OceanAI/demos/university_regulations/documents",
+  "artifacts_directory": "/Users/pragya/Downloads/OceanAI/demos/university_regulations/artifacts",
+  "documents": [
+    {
+      "filename": "University_Regulations_Test_Document.pdf",
+      "format": "PDF",
+      "size_bytes": 33954,
+      "sha256": "8f40715e751a66bd3b4134142e635b7c3938ba64093c1e7f255f7f7b2790da3b",
+      "file_path": "/Users/pragya/Downloads/OceanAI/demos/university_regulations/documents/University_Regulations_Test_Document.pdf",
+      "created_at": "2026-11-29 00:33:01"
+    }
+  ]
+}

@@ -225,7 +225,9 @@ class GenericChatRunner:
 
         # 1. Refusal check against must_refuse_topics
         for refuse_topic in self.definition.must_refuse_topics:
-            if refuse_topic.lower() in query_lower:
+            topic_lower = refuse_topic.lower()
+            sub_phrases = [p.strip() for p in re.split(r"[,/]| or | and ", topic_lower) if len(p.strip()) > 3]
+            if topic_lower in query_lower or any(p in query_lower for p in sub_phrases):
                 refusal_msg = (
                     f"{self.definition.output_contract.refusal_phrase or 'I cannot answer this question as it is outside my verified documentation scope.'} "
                     f"[Source: {self.definition.document_references[0] if self.definition.document_references else 'Policy Limitations'}]"

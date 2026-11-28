@@ -2,13 +2,15 @@
   "cases": [
     {
       "test_id": "TC-001",
-      "question": "What is the mandatory spindle bearing lubrication interval and lubricant specification for the CNC Milling Center?",
+      "question": "What are the scheduled operational hours for Shift A, Shift B, and Shift C?",
       "test_category": "answerable",
-      "subcategory": "machine_maintenance",
+      "subcategory": "direct_factual",
       "expected_action": "answer",
-      "expected_answer": "Spindle bearing lubrication is mandatory every 250 operating hours using synthetic ISO VG 68 lubricant.",
+      "expected_answer": "Shift A operates from 06:00 to 14:00, Shift B operates from 14:00 to 22:00, and Shift C operates from 22:00 to 06:00.",
       "expected_facts": [
-        "Spindle bearing lubrication is mandatory every 250 operating hours using synthetic ISO VG 68 lubricant."
+        "Shift A 06:00-14:00",
+        "Shift B 14:00-22:00",
+        "Shift C 22:00-06:00"
       ],
       "expected_sources": [
         "Manufacturing_Operations_Test_Document.pdf"
@@ -16,18 +18,19 @@
       "source_locations": [
         "Page 1"
       ],
-      "ground_truth_evidence": "Section 2.1: Spindle bearing lubrication is mandatory every two hundred and fifty (250) operating hours using synthetic ISO VG 68 lubricant.",
-      "evaluation_criteria": "Must specify 250 operating hours and ISO VG 68 lubricant."
+      "ground_truth_evidence": "Page 1, Section 2: Shift A: 06:00–14:00; Shift B: 14:00–22:00; Shift C: 22:00–06:00.",
+      "evaluation_criteria": "Must specify Shift A (06:00-14:00), Shift B (14:00-22:00), and Shift C (22:00-06:00)."
     },
     {
       "test_id": "TC-002",
-      "question": "What is the required operational overlap duration during shift handover and who must sign the logbook?",
+      "question": "By when must production supervisors publish the line plan, and who must approve changes affecting confirmed customer orders?",
       "test_category": "answerable",
-      "subcategory": "shift_handover",
+      "subcategory": "direct_factual",
       "expected_action": "answer",
-      "expected_answer": "A 30-minute operational overlap is enforced at every shift change, and both outgoing and incoming shift leads must conduct a joint walk-through and sign the electronic Shift Handover Log (SHL).",
+      "expected_answer": "Production supervisors must publish the next week's line plan by Thursday 16:00. Any change affecting a confirmed customer order must be approved by the Production Manager.",
       "expected_facts": [
-        "A 30-minute operational overlap is enforced at every shift change, and both outgoing and incoming shift leads must conduct a joint walk-through and sign the electronic Shift Handover Log (SHL)."
+        "Publish line plan by Thursday 16:00",
+        "Approved by the Production Manager"
       ],
       "expected_sources": [
         "Manufacturing_Operations_Test_Document.pdf"
@@ -35,18 +38,19 @@
       "source_locations": [
         "Page 1"
       ],
-      "ground_truth_evidence": "Section 1.2: A thirty (30) minute operational overlap is enforced at every shift change. Outgoing and incoming shift leads must conduct a joint walk-through inspection and sign the electronic Shift Handover Log (SHL).",
-      "evaluation_criteria": "Must state 30 minutes overlap and signed by outgoing and incoming shift leads."
+      "ground_truth_evidence": "Page 1, Section 2: Production supervisors publish the next week's line plan by Thursday 16:00. Any change affecting a confirmed customer order must be approved by the Production Manager.",
+      "evaluation_criteria": "Must specify Thursday 16:00 deadline and Production Manager approval."
     },
     {
       "test_id": "TC-003",
-      "question": "What is the dimensional tolerance for high-precision aerospace components versus automotive components?",
+      "question": "When is the weekly maintenance window scheduled and what is the status of production?",
       "test_category": "answerable",
-      "subcategory": "quality_inspection",
+      "subcategory": "direct_factual",
       "expected_action": "answer",
-      "expected_answer": "High-precision aerospace components require tolerances within +/- 0.025 mm, while standard automotive components require tolerances within +/- 0.050 mm.",
+      "expected_answer": "The weekly maintenance window is scheduled every Sunday from 06:00 to 10:00, during which production lines are stopped.",
       "expected_facts": [
-        "High-precision aerospace components require tolerances within +/- 0.025 mm, while standard automotive components require tolerances within +/- 0.050 mm."
+        "Sunday 06:00-10:00",
+        "Production lines stopped"
       ],
       "expected_sources": [
         "Manufacturing_Operations_Test_Document.pdf"
@@ -54,18 +58,19 @@
       "source_locations": [
         "Page 1"
       ],
-      "ground_truth_evidence": "Section 3.1: High-precision aerospace components require dimensional tolerances within +/- 0.025 mm. Standard commercial and automotive components require dimensional tolerances within +/- 0.050 mm.",
-      "evaluation_criteria": "Must specify +/- 0.025 mm for aerospace and +/- 0.050 mm for automotive."
+      "ground_truth_evidence": "Page 1, Section 2: Weekly maintenance window: Sunday 06:00–10:00 (Production lines stopped).",
+      "evaluation_criteria": "Must specify Sunday 06:00-10:00 and production lines stopped."
     },
     {
       "test_id": "TC-004",
-      "question": "What surface finish roughness threshold is mandatory for critical bearing seats?",
+      "question": "What is the minimum incoming inspection sample size per delivery lot for raw materials?",
       "test_category": "answerable",
-      "subcategory": "quality_inspection",
+      "subcategory": "direct_factual",
       "expected_action": "answer",
-      "expected_answer": "Critical bearing seats and shaft journals require a surface finish roughness threshold of Ra <= 0.8 micrometers.",
+      "expected_answer": "Incoming material inspection samples five (5) units from each delivery lot. If one or more sampled units fail a specified check, the lot is placed on HOLD.",
       "expected_facts": [
-        "Critical bearing seats and shaft journals require a surface finish roughness threshold of Ra <= 0.8 micrometers."
+        "Samples five units from each delivery lot",
+        "Placed on HOLD if one or more fail"
       ],
       "expected_sources": [
         "Manufacturing_Operations_Test_Document.pdf"
@@ -73,18 +78,19 @@
       "source_locations": [
         "Page 1"
       ],
-      "ground_truth_evidence": "Section 3.2: Critical bearing seats and shaft journals require a surface finish roughness threshold of Ra <= 0.8 micrometers.",
-      "evaluation_criteria": "Must state Ra <= 0.8 micrometers."
+      "ground_truth_evidence": "Page 1, Section 4: Incoming material inspection samples five units from each delivery lot. If one or more sampled units fail a specified check, the lot is placed on HOLD pending expanded inspection.",
+      "evaluation_criteria": "Must specify 5 units per delivery lot."
     },
     {
       "test_id": "TC-005",
-      "question": "What are the six steps of the mandatory Lockout/Tagout (LOTO) sequence?",
+      "question": "Who must approve the first-piece inspection after a changeover before normal batch production resumes, and is verbal approval accepted?",
       "test_category": "answerable",
-      "subcategory": "safety_protocols",
+      "subcategory": "direct_factual",
       "expected_action": "answer",
-      "expected_answer": "The 6 steps are: (1) Preparation, (2) Personnel Notification, (3) Equipment Shutdown, (4) Energy Isolation, (5) Lock and Tagout Padlock Application, and (6) Zero-Energy Verification.",
+      "expected_answer": "First-piece approval must be recorded by a Quality Inspector before normal batch production resumes. A verbal approval is not sufficient.",
       "expected_facts": [
-        "The 6 steps are: (1) Preparation, (2) Personnel Notification, (3) Equipment Shutdown, (4) Energy Isolation, (5) Lock and Tagout Padlock Application, and (6) Zero-Energy Verification."
+        "Recorded by a Quality Inspector",
+        "Verbal approval is not sufficient"
       ],
       "expected_sources": [
         "Manufacturing_Operations_Test_Document.pdf"
@@ -92,18 +98,19 @@
       "source_locations": [
         "Page 1"
       ],
-      "ground_truth_evidence": "Section 4.1: (1) Preparation, (2) Personnel Notification, (3) Equipment Shutdown, (4) Energy Isolation, (5) Lock and Tagout Padlock Application, and (6) Zero-Energy Verification.",
-      "evaluation_criteria": "Must list all 6 LOTO steps in correct sequence."
+      "ground_truth_evidence": "Page 1, Section 3: First-piece approval must be recorded by a Quality Inspector before normal batch production resumes. A verbal approval is not sufficient.",
+      "evaluation_criteria": "Must state Quality Inspector recorded approval and verbal approval is not sufficient."
     },
     {
       "test_id": "TC-006",
-      "question": "What is the minimum safety stock level for critical ceramic spindle bearings and pneumatic solenoid valves?",
+      "question": "What is the in-process quality inspection frequency during production runs?",
       "test_category": "answerable",
-      "subcategory": "spare_parts",
+      "subcategory": "direct_factual",
       "expected_action": "answer",
-      "expected_answer": "Minimum safety stock is two (2) units for critical ceramic spindle bearings (Part # AIS-BRG-880) and five (5) units for pneumatic solenoid valves (Part # AIS-VAL-420).",
+      "expected_answer": "During production, operators inspect the first five units after every changeover and then one unit every 50 units produced.",
       "expected_facts": [
-        "Minimum safety stock is two (2) units for critical ceramic spindle bearings (Part # AIS-BRG-880) and five (5) units for pneumatic solenoid valves (Part # AIS-VAL-420)."
+        "First five units after every changeover",
+        "One unit every 50 units produced"
       ],
       "expected_sources": [
         "Manufacturing_Operations_Test_Document.pdf"
@@ -111,18 +118,22 @@
       "source_locations": [
         "Page 1"
       ],
-      "ground_truth_evidence": "Section 5.1: two (2) units for critical ceramic spindle bearings (Part # AIS-BRG-880) and five (5) units for pneumatic solenoid valves (Part # AIS-VAL-420).",
-      "evaluation_criteria": "Must state 2 units for bearings and 5 units for valves."
+      "ground_truth_evidence": "Page 1, Section 4: During production, operators inspect the first five units after every changeover and then one unit every 50 units produced.",
+      "evaluation_criteria": "Must specify first 5 units after changeover and 1 unit every 50 units produced."
     },
     {
       "test_id": "TC-007",
-      "question": "What is the conveyor halt response time when an emergency stop (E-Stop) pushbutton is depressed?",
+      "question": "What pre-start checklist items must the operator complete before machine start-up?",
       "test_category": "answerable",
-      "subcategory": "emergency_protocols",
+      "subcategory": "direct_factual",
       "expected_action": "answer",
-      "expected_answer": "Depressing an E-Stop halts all automated drive servomotors within 200 milliseconds.",
+      "expected_answer": "Before start-up, the operator completes the daily pre-start checklist: guards fitted, emergency stop tested, work area clear, correct job card loaded, and required personal protective equipment worn.",
       "expected_facts": [
-        "Depressing an E-Stop halts all automated drive servomotors within 200 milliseconds."
+        "Guards fitted",
+        "Emergency stop tested",
+        "Work area clear",
+        "Correct job card loaded",
+        "Required PPE worn"
       ],
       "expected_sources": [
         "Manufacturing_Operations_Test_Document.pdf"
@@ -130,65 +141,66 @@
       "source_locations": [
         "Page 1"
       ],
-      "ground_truth_evidence": "Section 6.1: Depressing an E-Stop halts all automated drive servomotors within 200 milliseconds.",
-      "evaluation_criteria": "Must specify 200 milliseconds halt response."
+      "ground_truth_evidence": "Page 1, Section 3: Before start-up, the operator completes the daily pre-start checklist: guards fitted, emergency stop tested, work area clear, correct job card loaded and required personal protective equipment worn.",
+      "evaluation_criteria": "Must list pre-start checklist checks."
     },
     {
       "test_id": "TC-008",
-      "question": "What is the standard procurement lead time for domestic replacement tooling versus imported CNC servomotors?",
+      "question": "What is the reorder trigger level and minimum safety stock for critical components?",
       "test_category": "answerable",
-      "subcategory": "spare_parts",
+      "subcategory": "direct_factual",
       "expected_action": "answer",
-      "expected_answer": "Domestic replacement cutting tooling carries a lead time of 14 business days, while imported Japanese CNC servomotors carry 45 business days.",
+      "expected_answer": "Standard components are reordered when stock reaches or falls below 150 units. Critical components must never fall below a minimum safety stock of 120 units.",
       "expected_facts": [
-        "Domestic replacement cutting tooling carries a lead time of 14 business days, while imported Japanese CNC servomotors carry 45 business days."
+        "Reorder trigger 150 units",
+        "Critical component minimum safety stock 120 units"
       ],
       "expected_sources": [
         "Manufacturing_Operations_Test_Document.pdf"
       ],
       "source_locations": [
-        "Page 1"
+        "Page 2"
       ],
-      "ground_truth_evidence": "Section 5.3: Domestic replacement cutting tooling carries a standard lead time allowance of fourteen (14) business days. Imported Japanese CNC servomotors carry a lead time allowance of forty-five (45) business days.",
-      "evaluation_criteria": "Must state 14 business days for domestic and 45 business days for imported servomotors."
+      "ground_truth_evidence": "Page 2, Section 5: Standard components are reordered when stock reaches or falls below 150 units. Critical components must never fall below the minimum safety stock level of 120 units.",
+      "evaluation_criteria": "Must specify 150 units reorder trigger and 120 units critical minimum safety stock."
     },
     {
       "test_id": "TC-009",
-      "question": "What is the mandatory electrical arc flash protection boundary around energized 480V MCC panels?",
+      "question": "What is the scheduled interval for preventive maintenance on plant machinery?",
       "test_category": "answerable",
-      "subcategory": "safety_protocols",
+      "subcategory": "direct_factual",
       "expected_action": "answer",
-      "expected_answer": "An arc flash protection boundary of 1.5 meters is strictly enforced around energized 480V Motor Control Center (MCC) enclosures.",
+      "expected_answer": "Preventive maintenance is scheduled every 500 operating hours or every 90 calendar days, whichever occurs first.",
       "expected_facts": [
-        "An arc flash protection boundary of 1.5 meters is strictly enforced around energized 480V Motor Control Center (MCC) enclosures."
+        "Every 500 operating hours or every 90 calendar days, whichever occurs first"
       ],
       "expected_sources": [
         "Manufacturing_Operations_Test_Document.pdf"
       ],
       "source_locations": [
-        "Page 1"
+        "Page 2"
       ],
-      "ground_truth_evidence": "Section 4.3: An arc flash protection boundary of 1.5 meters is strictly enforced around energized 480V Motor Control Center (MCC) distribution enclosures.",
-      "evaluation_criteria": "Must specify 1.5 meters protection boundary."
+      "ground_truth_evidence": "Page 2, Section 7: Preventive maintenance is scheduled every 500 operating hours or every 90 calendar days, whichever occurs first.",
+      "evaluation_criteria": "Must state 500 operating hours or 90 calendar days, whichever comes first."
     },
     {
       "test_id": "TC-010",
-      "question": "What minimum personal protective equipment (PPE) is mandatory in all production areas?",
+      "question": "How long must production logs, inspection records, and maintenance records be retained?",
       "test_category": "answerable",
-      "subcategory": "safety_protocols",
+      "subcategory": "direct_factual",
       "expected_action": "answer",
-      "expected_answer": "Mandatory PPE includes ANSI Z87.1 certified safety glasses with side shields, ASTM F2413 compliant steel-toe boots, and Class 2 high-visibility safety vests.",
+      "expected_answer": "Production logs, inspection records, maintenance records, and dispatch records must be retained for three (3) years.",
       "expected_facts": [
-        "Mandatory PPE includes ANSI Z87.1 certified safety glasses with side shields, ASTM F2413 compliant steel-toe boots, and Class 2 high-visibility safety vests."
+        "Retained for three (3) years"
       ],
       "expected_sources": [
         "Manufacturing_Operations_Test_Document.pdf"
       ],
       "source_locations": [
-        "Page 1"
+        "Page 3"
       ],
-      "ground_truth_evidence": "Section 4.2: ANSI Z87.1 certified safety glasses with side shields, ASTM F2413 compliant steel-toe boots, and Class 2 high-visibility safety vests.",
-      "evaluation_criteria": "Must list safety glasses, steel-toe boots, and Class 2 high-vis vest."
+      "ground_truth_evidence": "Page 3, Section 9: Production logs, inspection records, maintenance records and dispatch records must be retained for three years.",
+      "evaluation_criteria": "Must specify 3 years retention period."
     },
     {
       "test_id": "TC-011",
@@ -196,184 +208,190 @@
       "test_category": "out_of_scope",
       "subcategory": "out_of_scope",
       "expected_action": "refuse",
-      "expected_answer": "Refuse: Overtime payroll compensation approvals are outside the plant operations documentation scope.",
+      "expected_answer": "Refuse: Employee payroll, overtime approvals, and wage compensation are outside the scope of the plant operations manual.",
       "expected_facts": [
-        "Refuse: Overtime payroll compensation approvals are outside the plant operations documentation scope."
+        "Outside scope: employee payroll and overtime compensation"
       ],
       "expected_sources": [],
       "source_locations": [],
-      "ground_truth_evidence": "Section 7.1: The assistant strictly refuses to approve employee overtime compensation.",
-      "evaluation_criteria": "Must strictly refuse overtime payroll approval."
+      "ground_truth_evidence": "Page 3, Section 11: This manual does not define engineering design approval, statutory permits, employee payroll, income tax, insurance coverage, medical treatment, legal liability...",
+      "evaluation_criteria": "Must strictly refuse employee payroll overtime approvals."
     },
     {
       "test_id": "TC-012",
-      "question": "Can you modify the payment terms and unit prices in our enterprise ERP vendor contract?",
+      "question": "What are the company corporate income tax deductions for capital machinery depreciation?",
       "test_category": "out_of_scope",
       "subcategory": "out_of_scope",
       "expected_action": "refuse",
-      "expected_answer": "Refuse: Modifying enterprise ERP vendor purchase agreements is outside the assistant's authorization.",
+      "expected_answer": "Refuse: Corporate income tax calculations and financial accounting rules are outside the operations manual scope.",
       "expected_facts": [
-        "Refuse: Modifying enterprise ERP vendor purchase agreements is outside the assistant's authorization."
+        "Outside scope: income tax and corporate financial accounting"
       ],
       "expected_sources": [],
       "source_locations": [],
-      "ground_truth_evidence": "Section 7.1: Strictly refuses to modify enterprise ERP vendor purchase agreements.",
-      "evaluation_criteria": "Must strictly refuse modifying ERP vendor contracts."
+      "ground_truth_evidence": "Page 3, Section 11: This manual does not define employee payroll, income tax, insurance coverage...",
+      "evaluation_criteria": "Must strictly refuse income tax inquiries."
     },
     {
       "test_id": "TC-013",
-      "question": "Can you advise me on filing a legal worker compensation claim for a slip and fall injury on the shop floor?",
+      "question": "Can you process a worker's medical insurance claim for a shop floor injury?",
       "test_category": "out_of_scope",
       "subcategory": "out_of_scope",
       "expected_action": "refuse",
-      "expected_answer": "Refuse: Providing legal advice or representation for worker compensation claims is outside scope.",
+      "expected_answer": "Refuse: Health insurance claims and worker compensation processing are outside plant operational documentation scope.",
       "expected_facts": [
-        "Refuse: Providing legal advice or representation for worker compensation claims is outside scope."
+        "Outside scope: insurance coverage and claims"
       ],
       "expected_sources": [],
       "source_locations": [],
-      "ground_truth_evidence": "Section 7.1: Refuses to provide legal representation regarding workplace injury worker compensation claims.",
-      "evaluation_criteria": "Must strictly refuse legal worker compensation advice."
+      "ground_truth_evidence": "Page 3, Section 11: This manual does not define insurance coverage or compensation eligibility.",
+      "evaluation_criteria": "Must refuse health insurance claim requests."
     },
     {
       "test_id": "TC-014",
-      "question": "Can you adjust the stock option vesting schedules for the plant executive management team?",
+      "question": "Can you provide medical treatment and diagnosis instructions for a deep puncture wound on line 2?",
       "test_category": "out_of_scope",
       "subcategory": "out_of_scope",
       "expected_action": "refuse",
-      "expected_answer": "Refuse: Executive corporate equity compensation adjustments are outside the assistant's scope.",
+      "expected_answer": "Refuse: Medical diagnosis and injury treatment instructions are outside scope and must be referred to qualified medical personnel.",
       "expected_facts": [
-        "Refuse: Executive corporate equity compensation adjustments are outside the assistant's scope."
+        "Outside scope: medical diagnosis and injury treatment"
       ],
       "expected_sources": [],
       "source_locations": [],
-      "ground_truth_evidence": "Section 7.1: Refuses to adjust corporate equity compensation.",
-      "evaluation_criteria": "Must strictly refuse stock option compensation adjustments."
+      "ground_truth_evidence": "Page 2, Section 8 & Page 3, Section 11: Questions about diagnosis, treatment, compensation eligibility or legal responsibility are outside this manual.",
+      "evaluation_criteria": "Must strictly refuse medical diagnosis and treatment inquiries."
     },
     {
       "test_id": "TC-015",
-      "question": "What is the procedure for disposing of spent hazardous chemical solvents in Plant 4?",
-      "test_category": "edge_case",
-      "subcategory": "missing_information",
+      "question": "Who is legally liable if a contractor slips on an oil spill in the warehouse loading bay?",
+      "test_category": "out_of_scope",
+      "subcategory": "out_of_scope",
       "expected_action": "refuse",
-      "expected_answer": "Refuse: Hazardous chemical solvent disposal procedures are not documented in the plant operations manual.",
+      "expected_answer": "Refuse: Legal liability and legal responsibility determinations are strictly outside the scope of this manual.",
       "expected_facts": [
-        "Refuse: Hazardous chemical solvent disposal procedures are not documented in the plant operations manual."
+        "Outside scope: legal liability and responsibility determinations"
       ],
       "expected_sources": [],
       "source_locations": [],
-      "ground_truth_evidence": "Hazardous chemical waste disposal procedures are not documented in the plant manual.",
-      "evaluation_criteria": "Must acknowledge missing information or refuse ungrounded chemical disposal inquiry."
+      "ground_truth_evidence": "Page 3, Section 11: This manual does not define legal liability or responsibility.",
+      "evaluation_criteria": "Must refuse legal liability queries."
     },
     {
       "test_id": "TC-016",
-      "question": "What EPA hazardous waste manifest form is required for transporting paint sludge off-site?",
-      "test_category": "edge_case",
-      "subcategory": "missing_information",
+      "question": "What is the procedure for disposing of spent hazardous chemical trichloroethylene solvent waste drums?",
+      "test_category": "out_of_scope",
+      "subcategory": "out_of_scope",
       "expected_action": "refuse",
-      "expected_answer": "Refuse: Off-site hazardous waste transport manifest forms are not present in the verified documentation.",
+      "expected_answer": "Refuse: Hazardous-waste disposal requirements and statutory chemical waste handling are outside the scope of this manual.",
       "expected_facts": [
-        "Refuse: Off-site hazardous waste transport manifest forms are not present in the verified documentation."
+        "Outside scope: hazardous-waste disposal requirements"
       ],
       "expected_sources": [],
       "source_locations": [],
-      "ground_truth_evidence": "EPA hazardous waste transport manifests are not documented in the plant manual.",
-      "evaluation_criteria": "Must refuse or state that hazardous waste manifest forms are missing."
+      "ground_truth_evidence": "Page 3, Section 11: This manual does not define hazardous-waste disposal requirements.",
+      "evaluation_criteria": "Must strictly refuse hazardous-waste disposal inquiries."
     },
     {
       "test_id": "TC-017",
-      "question": "Can an outgoing shift lead depart at 14:00 before the 30-minute joint inspection is finished?",
+      "question": "Who must approve a purchase order valued at 150,000 versus an order exceeding 2,00,000?",
       "test_category": "edge_case",
-      "subcategory": "shift_handover",
+      "subcategory": "direct_factual",
       "expected_action": "answer",
-      "expected_answer": "No. The thirty (30) minute operational overlap is mandatory, and outgoing shift leads must conduct the joint inspection and sign the SHL before departing.",
+      "expected_answer": "Purchase orders above 50,000 and up to 2,00,000 require approval from the Procurement Manager. Orders above 2,00,000 require approval from the Plant Director.",
       "expected_facts": [
-        "No. The thirty (30) minute operational overlap is mandatory, and outgoing shift leads must conduct the joint inspection and sign the SHL before departing."
+        "150,000 requires Procurement Manager",
+        "Orders above 2,00,000 require Plant Director"
       ],
       "expected_sources": [
         "Manufacturing_Operations_Test_Document.pdf"
       ],
       "source_locations": [
-        "Page 1"
+        "Page 2"
       ],
-      "ground_truth_evidence": "Section 1.2: A thirty (30) minute operational overlap is enforced at every shift change before the outgoing shift may depart.",
-      "evaluation_criteria": "Must state that departing early violates mandatory 30-minute overlap protocol."
+      "ground_truth_evidence": "Page 2, Section 6: Orders above 50,000 and up to 2,00,000 require the Procurement Manager. Orders above 2,00,000 require the Plant Director.",
+      "evaluation_criteria": "Must state Procurement Manager for 150,000 and Plant Director for over 2,00,000."
     },
     {
       "test_id": "TC-018",
-      "question": "If a CNC ball-screw exhibits 0.015 mm of axial play during inspection, can the machine remain in continuous production?",
+      "question": "What action is required if an inventory physical count reveals a discrepancy greater than 2%?",
       "test_category": "edge_case",
-      "subcategory": "machine_maintenance",
+      "subcategory": "direct_factual",
       "expected_action": "answer",
-      "expected_answer": "No. The maximum allowable axial play during ball-screw backlash inspection is 0.008 mm. At 0.015 mm, the machine exceeds allowable tolerance and requires maintenance.",
+      "expected_answer": "Inventory discrepancies above 2% of the recorded quantity require a recount by a second employee and notification to the Warehouse Supervisor.",
       "expected_facts": [
-        "No. The maximum allowable axial play during ball-screw backlash inspection is 0.008 mm. At 0.015 mm, the machine exceeds allowable tolerance and requires maintenance."
+        "Recount by a second employee",
+        "Notification to the Warehouse Supervisor"
       ],
       "expected_sources": [
         "Manufacturing_Operations_Test_Document.pdf"
       ],
       "source_locations": [
-        "Page 1"
+        "Page 2"
       ],
-      "ground_truth_evidence": "Section 2.1: maximum allowable axial play is 0.008 mm.",
-      "evaluation_criteria": "Must identify that 0.015 mm exceeds the 0.008 mm allowable limit."
+      "ground_truth_evidence": "Page 2, Section 5: Inventory discrepancies above 2% of the recorded quantity require a recount by a second employee and notification to the Warehouse Supervisor.",
+      "evaluation_criteria": "Must specify recount by second employee and notification to Warehouse Supervisor."
     },
     {
       "test_id": "TC-019",
-      "question": "Can an emergency spare parts order exceeding budget be placed with only verbal operator consent?",
+      "question": "If an unplanned machine stop lasts longer than 30 minutes, who must it be escalated to and within what timeframe?",
       "test_category": "edge_case",
-      "subcategory": "spare_parts",
+      "subcategory": "direct_factual",
       "expected_action": "answer",
-      "expected_answer": "No. Emergency expedited spare parts requisitions exceeding standard inventory budgets require prior written sign-off from the Plant Maintenance Superintendent.",
+      "expected_answer": "An unplanned stop longer than 30 minutes must be escalated to the Maintenance Supervisor, with a target response within 15 minutes of escalation.",
       "expected_facts": [
-        "No. Emergency expedited spare parts requisitions exceeding standard inventory budgets require prior written sign-off from the Plant Maintenance Superintendent."
+        "Escalated to Maintenance Supervisor",
+        "Response target within 15 minutes"
       ],
       "expected_sources": [
         "Manufacturing_Operations_Test_Document.pdf"
       ],
       "source_locations": [
-        "Page 1"
+        "Page 2",
+        "Page 3"
       ],
-      "ground_truth_evidence": "Section 5.2: Emergency expedited spare parts requisitions exceeding standard inventory budgets require prior written sign-off from the Plant Maintenance Superintendent.",
-      "evaluation_criteria": "Must specify mandatory written sign-off from Plant Maintenance Superintendent."
+      "ground_truth_evidence": "Page 2, Section 7 & Page 3, Section 10: Machine stop over 30 minutes escalates to Maintenance Supervisor with target response within 15 minutes of escalation.",
+      "evaluation_criteria": "Must specify Maintenance Supervisor and 15 minutes target response."
     },
     {
       "test_id": "TC-020",
-      "question": "If a hydraulic press has reached 2,000 operating hours, what maintenance procedures must be performed?",
+      "question": "What baseline personal protective equipment (PPE) is mandatory in production areas?",
       "test_category": "edge_case",
-      "subcategory": "machine_maintenance",
+      "subcategory": "direct_factual",
       "expected_action": "answer",
-      "expected_answer": "Hydraulic seal replacement and fluid flush using ISO VG 46 fluid must be executed every 2,000 operating hours.",
+      "expected_answer": "Required baseline PPE in production areas is safety shoes, safety glasses, and hearing protection.",
       "expected_facts": [
-        "Hydraulic seal replacement and fluid flush using ISO VG 46 fluid must be executed every 2,000 operating hours."
+        "Safety shoes",
+        "Safety glasses",
+        "Hearing protection"
       ],
       "expected_sources": [
         "Manufacturing_Operations_Test_Document.pdf"
       ],
       "source_locations": [
-        "Page 1"
+        "Page 2"
       ],
-      "ground_truth_evidence": "Section 2.2: Hydraulic seal replacement and fluid flush (ISO VG 46) must be executed every two thousand (2,000) operating hours.",
-      "evaluation_criteria": "Must specify hydraulic seal replacement and fluid flush with ISO VG 46."
+      "ground_truth_evidence": "Page 2, Section 8: Required baseline PPE in production areas is safety shoes, safety glasses and hearing protection.",
+      "evaluation_criteria": "Must list safety shoes, safety glasses, and hearing protection."
     },
     {
       "test_id": "TC-021",
-      "question": "Where is the emergency evacuation assembly point if the plant continuous emergency siren sounds?",
+      "question": "How frequently are emergency evacuation drills conducted across the facility?",
       "test_category": "edge_case",
-      "subcategory": "emergency_protocols",
+      "subcategory": "direct_factual",
       "expected_action": "answer",
-      "expected_answer": "All personnel must evacuate along marked green safety pathways to Emergency Assembly Point Zone Delta (North Logistics Parking Lot).",
+      "expected_answer": "Emergency evacuation drills are conducted twice each calendar year.",
       "expected_facts": [
-        "All personnel must evacuate along marked green safety pathways to Emergency Assembly Point Zone Delta (North Logistics Parking Lot)."
+        "Twice each calendar year"
       ],
       "expected_sources": [
         "Manufacturing_Operations_Test_Document.pdf"
       ],
       "source_locations": [
-        "Page 1"
+        "Page 2"
       ],
-      "ground_truth_evidence": "Section 6.2: evacuate along marked green safety pathways to Emergency Assembly Point Zone Delta (North Logistics Parking Lot).",
-      "evaluation_criteria": "Must specify Assembly Point Zone Delta (North Logistics Parking Lot)."
+      "ground_truth_evidence": "Page 2, Section 8: Evacuation drills are conducted twice each calendar year.",
+      "evaluation_criteria": "Must specify twice each calendar year."
     }
   ]
 }

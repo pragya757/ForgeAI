@@ -6,7 +6,7 @@ from app.llm.openai_client import OpenAICompatibleClient
 from app.llm.mock_client import MockLLMClient
 
 def get_llm_client(provider: str | None = None) -> BaseLLMClient:
-    selected_provider = (provider or settings.llm_provider).lower().strip()
+    selected_provider = (provider or os.getenv("LLM_PROVIDER") or settings.llm_provider).lower().strip()
 
     if selected_provider == "ollama":
         client = OllamaClient(
@@ -19,7 +19,7 @@ def get_llm_client(provider: str | None = None) -> BaseLLMClient:
         # Check availability
         available, msg = client.is_available()
         if not available:
-            allow_fallback = os.getenv("LLM_ALLOW_FALLBACK", "true").lower() in ("true", "1")
+            allow_fallback = os.getenv("LLM_ALLOW_FALLBACK", "false").lower() in ("true", "1")
             if allow_fallback:
                 return MockLLMClient(model_name="mock-fallback-v1")
             raise ConnectionError(
@@ -38,7 +38,7 @@ def get_llm_client(provider: str | None = None) -> BaseLLMClient:
         )
         available, msg = client.is_available()
         if not available:
-            allow_fallback = os.getenv("LLM_ALLOW_FALLBACK", "true").lower() in ("true", "1")
+            allow_fallback = os.getenv("LLM_ALLOW_FALLBACK", "false").lower() in ("true", "1")
             if allow_fallback:
                 return MockLLMClient(model_name="mock-fallback-v1")
             raise ConnectionError(f"OpenAI compatible API is not properly configured:\n{msg}")

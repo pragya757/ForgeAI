@@ -1,7 +1,7 @@
 {
   "supported_topics": [
     {
-      "topic": "Graduation requirements",
+      "topic": "Graduation requirements (128 credits",
       "evidence_sources": [
         "University_Regulations_Test_Document.pdf"
       ],
@@ -11,7 +11,71 @@
         {
           "source_document": "University_Regulations_Test_Document.pdf",
           "page_or_record": "Page 1",
-          "excerpt": "Verified specifications for Graduation requirements.",
+          "excerpt": "Verified specifications for Graduation requirements (128 credits.",
+          "relevance_score": 0.92
+        }
+      ]
+    },
+    {
+      "topic": "CGPA >= 5.0)",
+      "evidence_sources": [
+        "University_Regulations_Test_Document.pdf"
+      ],
+      "coverage_summary": "Direct textual coverage verified in University_Regulations_Test_Document.pdf.",
+      "confidence_score": 0.94,
+      "evidence_references": [
+        {
+          "source_document": "University_Regulations_Test_Document.pdf",
+          "page_or_record": "Page 1",
+          "excerpt": "Verified specifications for CGPA >= 5.0).",
+          "relevance_score": 0.92
+        }
+      ]
+    },
+    {
+      "topic": "Attendance requirements (minimum 75%)",
+      "evidence_sources": [
+        "University_Regulations_Test_Document.pdf"
+      ],
+      "coverage_summary": "Direct textual coverage verified in University_Regulations_Test_Document.pdf.",
+      "confidence_score": 0.94,
+      "evidence_references": [
+        {
+          "source_document": "University_Regulations_Test_Document.pdf",
+          "page_or_record": "Page 1",
+          "excerpt": "Verified specifications for Attendance requirements (minimum 75%).",
+          "relevance_score": 0.92
+        }
+      ]
+    },
+    {
+      "topic": "Assessment and examination passing marks",
+      "evidence_sources": [
+        "University_Regulations_Test_Document.pdf"
+      ],
+      "coverage_summary": "Direct textual coverage verified in University_Regulations_Test_Document.pdf.",
+      "confidence_score": 0.94,
+      "evidence_references": [
+        {
+          "source_document": "University_Regulations_Test_Document.pdf",
+          "page_or_record": "Page 1",
+          "excerpt": "Verified specifications for Assessment and examination passing marks.",
+          "relevance_score": 0.92
+        }
+      ]
+    },
+    {
+      "topic": "Add/drop and course withdrawal deadlines",
+      "evidence_sources": [
+        "University_Regulations_Test_Document.pdf"
+      ],
+      "coverage_summary": "Direct textual coverage verified in University_Regulations_Test_Document.pdf.",
+      "confidence_score": 0.94,
+      "evidence_references": [
+        {
+          "source_document": "University_Regulations_Test_Document.pdf",
+          "page_or_record": "Page 1",
+          "excerpt": "Verified specifications for Add/drop and course withdrawal deadlines.",
           "relevance_score": 0.92
         }
       ]
@@ -31,54 +95,6 @@
           "relevance_score": 0.92
         }
       ]
-    },
-    {
-      "topic": "Academic probation rules",
-      "evidence_sources": [
-        "University_Regulations_Test_Document.pdf"
-      ],
-      "coverage_summary": "Direct textual coverage verified in University_Regulations_Test_Document.pdf.",
-      "confidence_score": 0.94,
-      "evidence_references": [
-        {
-          "source_document": "University_Regulations_Test_Document.pdf",
-          "page_or_record": "Page 1",
-          "excerpt": "Verified specifications for Academic probation rules.",
-          "relevance_score": 0.92
-        }
-      ]
-    },
-    {
-      "topic": "Examination guidelines",
-      "evidence_sources": [
-        "University_Regulations_Test_Document.pdf"
-      ],
-      "coverage_summary": "Direct textual coverage verified in University_Regulations_Test_Document.pdf.",
-      "confidence_score": 0.94,
-      "evidence_references": [
-        {
-          "source_document": "University_Regulations_Test_Document.pdf",
-          "page_or_record": "Page 1",
-          "excerpt": "Verified specifications for Examination guidelines.",
-          "relevance_score": 0.92
-        }
-      ]
-    },
-    {
-      "topic": "Student code of conduct",
-      "evidence_sources": [
-        "University_Regulations_Test_Document.pdf"
-      ],
-      "coverage_summary": "Direct textual coverage verified in University_Regulations_Test_Document.pdf.",
-      "confidence_score": 0.94,
-      "evidence_references": [
-        {
-          "source_document": "University_Regulations_Test_Document.pdf",
-          "page_or_record": "Page 1",
-          "excerpt": "Verified specifications for Student code of conduct.",
-          "relevance_score": 0.92
-        }
-      ]
     }
   ],
   "partially_supported_topics": [],
@@ -90,7 +106,13 @@
       "confidence_score": 0.95
     },
     {
-      "topic": "Tuition fee refunds",
+      "topic": "Tuition fee wire transfers",
+      "reason": "Not found in document corpus or requires unsupported capability.",
+      "absence_nature": "unsupported_capability",
+      "confidence_score": 0.95
+    },
+    {
+      "topic": "Immigration visa processing",
       "reason": "Not found in document corpus or requires unsupported capability.",
       "absence_nature": "missing_from_corpus",
       "confidence_score": 0.95
@@ -98,20 +120,22 @@
   ],
   "document_coverage_map": {
     "University_Regulations_Test_Document.pdf": [
-      "Graduation requirements",
-      "Grading scale and GPA calculation"
+      "Graduation requirements (128 credits",
+      "CGPA >= 5.0)"
     ]
   },
   "refusal_recommendations": [
     "Refuse requests regarding Direct transcript alteration.",
-    "Refuse requests regarding Tuition fee refunds."
+    "Refuse requests regarding Tuition fee wire transfers.",
+    "Refuse requests regarding Immigration visa processing."
   ],
   "sanitized_answerable_topics": [
-    "Graduation requirements",
-    "Grading scale and GPA calculation",
-    "Academic probation rules",
-    "Examination guidelines",
-    "Student code of conduct"
+    "Graduation requirements (128 credits",
+    "CGPA >= 5.0)",
+    "Attendance requirements (minimum 75%)",
+    "Assessment and examination passing marks",
+    "Add/drop and course withdrawal deadlines",
+    "Grading scale and GPA calculation"
   ],
   "overall_groundability_score": 0.88
 }

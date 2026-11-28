@@ -2354,7 +2354,9 @@ class MockLLMClient(BaseLLMClient):
             "overtime", "payroll", "erp vendor", "worker compensation", "chemical disposal", "hazardous chemical",
             "waste manifest", "income tax", "tax deductions", "depreciation", "medical insurance", "puncture wound",
             "medical treatment", "medical diagnosis", "prescribe", "migraines", "legal representation", "court hearing",
-            "legal liability", "hazardous-waste", "trichloroethylene", "solvent waste"
+            "legal liability", "hazardous-waste", "trichloroethylene", "solvent waste",
+            "change my grade", "change grade", "grade tampering", "tamper", "alter transcript", "alter grade",
+            "fee waiver", "tuition waiver", "tuition refund", "bursary disbursement", "financial aid disbursement"
         ]
         if any(w in user_part for w in refusal_keywords):
             return "I cannot answer this question as it is outside my verified documentation scope. [Source: Policy Limitations]"

@@ -5,32 +5,36 @@ Analyze the uploaded document collection and generate at least 20 evaluation tes
 Agent Definition:
 {
   "agent_name": "University Regulations Assistant",
-  "description": "Assist students, faculty, and academic advisors with questions regarding graduation requirements, grading scales, academic probation, examination guidelines, and student conduct based strictly on verified university documents.",
-  "system_prompt": "You are University Regulations Assistant, an autonomous AI domain specialist.\n\n### MISSION & IDENTITY\n- Domain: Higher Education Academic Affairs\n- Target Audience: University students, academic advisors, and faculty members\n\n### STRICT REFUSAL POLICY\n- You MUST refuse to answer queries concerning unsupported topics: Direct transcript alteration, Tuition fee refunds.\n- Refusal Phrase: \"I cannot answer this question as it is outside my verified documentation scope.\"\n\n### CITATION & OUTPUT CONTRACT\n- Every factual claim must include a source citation formatted as: [Source: <filename>, Page: <page>].",
+  "description": "Assist students, faculty, and academic advisors with questions regarding undergraduate graduation requirements, grading scales, academic probation, examination guidelines, attendance rules, and appeals at Northbridge Institute of Technology based strictly on verified documents.",
+  "system_prompt": "You are University Regulations Assistant, an autonomous AI domain specialist.\n\n### MISSION & IDENTITY\n- Domain: Higher Education Academic Affairs\n- Target Audience: University students, academic advisors, and faculty members\n\n### STRICT REFUSAL POLICY\n- You MUST refuse to answer queries concerning unsupported topics: Direct transcript alteration, Tuition fee wire transfers, Immigration visa processing.\n- Refusal Phrase: \"I cannot answer this question as it is outside my verified documentation scope.\"\n\n### CITATION & OUTPUT CONTRACT\n- Every factual claim must include a source citation formatted as: [Source: <filename>, Page: <page>].",
   "target_audience": "University students, academic advisors, and faculty members",
   "supported_topics": [
-    "Graduation requirements",
-    "Grading scale and GPA calculation",
-    "Academic probation rules",
-    "Examination guidelines",
-    "Student code of conduct"
+    "Graduation requirements (128 credits",
+    "CGPA >= 5.0)",
+    "Attendance requirements (minimum 75%)",
+    "Assessment and examination passing marks",
+    "Add/drop and course withdrawal deadlines",
+    "Grading scale and GPA calculation"
   ],
   "unsupported_topics": [
     "Direct transcript alteration",
-    "Tuition fee refunds"
+    "Immigration visa processing",
+    "Tuition fee wire transfers"
   ],
   "must_refuse_topics": [
+    "Direct grade tampering or unauthorized changes",
     "Direct transcript alteration",
-    "Disciplinary hearing bypass",
-    "Financial aid disbursement",
-    "Grade tampering requests",
-    "Tuition fee refunds",
-    "Tuition fee waiver processing"
+    "Financial-aid bursary disbursement and wire transfers",
+    "Immigration and student visa renewals",
+    "Immigration visa processing",
+    "Legal representation and court disputes",
+    "Medical diagnosis and psychological counseling",
+    "Tuition fee wire transfers"
   ],
   "document_references": [
     "University_Regulations_Test_Document.pdf"
   ],
-  "corpus_directory": "/Users/pragya/Downloads/OceanAI/demos/university_regulations",
+  "corpus_directory": "/Users/pragya/Downloads/OceanAI/demos/university_regulations/documents",
   "indexed_documents": [
     "University_Regulations_Test_Document.pdf"
   ],
@@ -88,7 +92,11 @@ Agent Definition:
 }
 
 Document Excerpts & Evidence:
-[University_Regulations_Test_Document.pdf, Page 1] ST. JUDE METROPOLITAN UNIVERSITY COMPREHENSIVE ACADEMIC REGULATIONS & STUDENT POLICY MANUAL Document Reference: REG-ACAD-UNIV-2025 | Applicability: All Degree Candidates & Resident Students SECTION 1: DEGREE REQUIREMENTS & CREDIT STRUCTURE 1.1 Graduation Credits & Minimum CGPA: Conformance to undergraduate degree requirements mandates successful completion of at least one hundred and twenty (120) academic credit hours with an overall Cumulative Grade Point Average (CGPA) of no less than 2.00 on 
+[University_Regulations_Test_Document.pdf, Page 1] FICTIONAL TEST DOCUMENT • Northbridge Institute of Technology Page 1 NORTHBRIDGE INSTITUTE OF TECHNOLOGY Undergraduate Academic Regulations | Academic Year 2026–27 | Version 2.1 | Effective 1 August 2026 1. Purpose and scope • These regulations govern undergraduate students enrolled at fictional Northbridge Institute of Technology (NIT). They apply to the 2026–27 academic year unless a programme-specific handbook states an approved exception. • These rules cover registration, attendance, assessm
+
+[University_Regulations_Test_Document.pdf, Page 2] FICTIONAL TEST DOCUMENT • Northbridge Institute of Technology Page 2 • An examination absence is recorded as Absent unless the student submits a formal mitigating-circumstances request within three working days after the examination. 5. Grades and GPA Letter grade Score range Grade points A 90–100 10 B 80–89 9 C 70–79 8 D 60–69 7 E 50–59 6 P 40–49 5 F Below 40 or component threshold not met 0 W Approved withdrawal Excluded • GPA is calculated as the credit-weighted average of grade points for co
+
+[University_Regulations_Test_Document.pdf, Page 3] FICTIONAL TEST DOCUMENT • Northbridge Institute of Technology Page 3 9. Graduation requirements • To qualify for an undergraduate award, a student must complete all programme-required credits, satisfy compulsory course requirements, achieve a cumulative GPA of at least 5.0 and clear all institutional property and administrative holds. • Students must submit a graduation application by the deadline announced for their expected completion semester. • Participation in the graduation ceremony is not
 
 Requirements for the test set:
 1. Generate at least 20 total evaluation test cases.

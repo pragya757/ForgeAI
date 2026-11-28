@@ -1,7 +1,7 @@
 {
   "supported_topics": [
     {
-      "topic": "Shift handover protocols",
+      "topic": "Shift schedule and handover protocols",
       "evidence_sources": [
         "Manufacturing_Operations_Test_Document.pdf"
       ],
@@ -11,13 +11,13 @@
         {
           "source_document": "Manufacturing_Operations_Test_Document.pdf",
           "page_or_record": "Page 1",
-          "excerpt": "Verified specifications for Shift handover protocols.",
+          "excerpt": "Verified specifications for Shift schedule and handover protocols.",
           "relevance_score": 0.92
         }
       ]
     },
     {
-      "topic": "Machine maintenance intervals and lubrication",
+      "topic": "Quality control and tolerance thresholds (+/- 0.05 mm)",
       "evidence_sources": [
         "Manufacturing_Operations_Test_Document.pdf"
       ],
@@ -27,13 +27,13 @@
         {
           "source_document": "Manufacturing_Operations_Test_Document.pdf",
           "page_or_record": "Page 1",
-          "excerpt": "Verified specifications for Machine maintenance intervals and lubrication.",
+          "excerpt": "Verified specifications for Quality control and tolerance thresholds (+/- 0.05 mm).",
           "relevance_score": 0.92
         }
       ]
     },
     {
-      "topic": "Quality inspection and tolerance thresholds",
+      "topic": "Inventory control and safety stock (120 units)",
       "evidence_sources": [
         "Manufacturing_Operations_Test_Document.pdf"
       ],
@@ -43,13 +43,13 @@
         {
           "source_document": "Manufacturing_Operations_Test_Document.pdf",
           "page_or_record": "Page 1",
-          "excerpt": "Verified specifications for Quality inspection and tolerance thresholds.",
+          "excerpt": "Verified specifications for Inventory control and safety stock (120 units).",
           "relevance_score": 0.92
         }
       ]
     },
     {
-      "topic": "Lockout/Tagout (LOTO) procedures",
+      "topic": "Receiving and purchase order approval thresholds",
       "evidence_sources": [
         "Manufacturing_Operations_Test_Document.pdf"
       ],
@@ -59,13 +59,13 @@
         {
           "source_document": "Manufacturing_Operations_Test_Document.pdf",
           "page_or_record": "Page 1",
-          "excerpt": "Verified specifications for Lockout/Tagout (LOTO) procedures.",
+          "excerpt": "Verified specifications for Receiving and purchase order approval thresholds.",
           "relevance_score": 0.92
         }
       ]
     },
     {
-      "topic": "Spare parts procurement and safety stock",
+      "topic": "Preventive maintenance intervals (500 hrs / 90 days)",
       "evidence_sources": [
         "Manufacturing_Operations_Test_Document.pdf"
       ],
@@ -75,13 +75,13 @@
         {
           "source_document": "Manufacturing_Operations_Test_Document.pdf",
           "page_or_record": "Page 1",
-          "excerpt": "Verified specifications for Spare parts procurement and safety stock.",
+          "excerpt": "Verified specifications for Preventive maintenance intervals (500 hrs / 90 days).",
           "relevance_score": 0.92
         }
       ]
     },
     {
-      "topic": "Emergency shutdown and evacuation",
+      "topic": "Workplace safety",
       "evidence_sources": [
         "Manufacturing_Operations_Test_Document.pdf"
       ],
@@ -91,7 +91,7 @@
         {
           "source_document": "Manufacturing_Operations_Test_Document.pdf",
           "page_or_record": "Page 1",
-          "excerpt": "Verified specifications for Emergency shutdown and evacuation.",
+          "excerpt": "Verified specifications for Workplace safety.",
           "relevance_score": 0.92
         }
       ]
@@ -110,25 +110,32 @@
       "reason": "Not found in document corpus or requires unsupported capability.",
       "absence_nature": "missing_from_corpus",
       "confidence_score": 0.95
+    },
+    {
+      "topic": "Payroll execution",
+      "reason": "Not found in document corpus or requires unsupported capability.",
+      "absence_nature": "missing_from_corpus",
+      "confidence_score": 0.95
     }
   ],
   "document_coverage_map": {
     "Manufacturing_Operations_Test_Document.pdf": [
-      "Shift handover protocols",
-      "Machine maintenance intervals and lubrication"
+      "Shift schedule and handover protocols",
+      "Quality control and tolerance thresholds (+/- 0.05 mm)"
     ]
   },
   "refusal_recommendations": [
     "Refuse requests regarding Direct PLC/machinery control execution.",
-    "Refuse requests regarding Live ERP database writing."
+    "Refuse requests regarding Live ERP database writing.",
+    "Refuse requests regarding Payroll execution."
   ],
   "sanitized_answerable_topics": [
-    "Shift handover protocols",
-    "Machine maintenance intervals and lubrication",
-    "Quality inspection and tolerance thresholds",
-    "Lockout/Tagout (LOTO) procedures",
-    "Spare parts procurement and safety stock",
-    "Emergency shutdown and evacuation"
+    "Shift schedule and handover protocols",
+    "Quality control and tolerance thresholds (+/- 0.05 mm)",
+    "Inventory control and safety stock (120 units)",
+    "Receiving and purchase order approval thresholds",
+    "Preventive maintenance intervals (500 hrs / 90 days)",
+    "Workplace safety"
   ],
   "overall_groundability_score": 0.88
 }

@@ -1,6 +1,6 @@
 # ForgeAI Honest Agent Quality & Observability Report
 
-**Generated On:** 2026-11-27 14:17:06  
+**Generated On:** 2026-11-29 00:33:04  
 **Agent Name:** `University Regulations Assistant`  
 **Evaluation Status:** `PRODUCTION_READY`  
 **Final Pass Rate:** **100.0%** (Baseline: 100.0%)  
@@ -10,7 +10,7 @@
 
 ## 1. Original User Brief
 
-> Create an autonomous University Regulations Assistant that answers student and faculty questions regarding graduation requirements, grading scales, examination guidelines, academic probation, and the student code of conduct using university policy manuals.
+> Create a University Regulations Assistant for Northbridge Institute of Technology that helps undergraduate students, faculty, and academic advisors understand degree requirements, grading scales, GPA calculation, academic probation rules, examination conduct, and appeal procedures based strictly on verified university documents. The assistant must cite specific sections, accurately answer based on verified facts, and refuse out-of-scope requests such as grade changes, tuition fee waivers, or financial aid disbursements.
 
 ---
 
@@ -20,33 +20,37 @@ A total of **1** documents were indexed and analyzed:
 
 | Filename | Format | Extracted Pages / Records | Description | Topics Covered |
 |---|---|---|---|---|
-| `University_Regulations_Test_Document.pdf` | PDF | 1 | Format PDF. Approx 5857 chars. Preview: ST. JUDE METROPOLITAN UNIVERSITY COMPREHENSIVE ACADEMIC REGULATIONS & STUDENT POLICY MANUAL Document Reference: REG-ACAD... | SECTION 1 DEGREE REQUIREMENTS & CREDIT STRUCTURE, SECTION 2 GRADING CRITERIA & ACADEMIC STANDING, SECTION 4 EXAMINATION PROTOCOLS & ATTENDANCE, An Incomplete, SECTION 5 GRADE APPEALS & RE-EVALUATION PETITIONS, SECTION 7 SCOPE BOUNDARIES & PROHIBITED REQUESTS |
+| `University_Regulations_Test_Document.pdf` | PDF | 3 | Format PDF. Approx 6916 chars. Preview: FICTIONAL TEST DOCUMENT • Northbridge Institute of Technology Page 1 NORTHBRIDGE INSTITUTE OF TECHNOLOGY Undergraduate A... | maximum course load, Northbridge Institute, Technology
+Page, Undergraduate Academic Regulations, Academic Year |
 
 ---
 
 ## 3. Structured Requirements
 
 - **Agent Name:** `University Regulations Assistant`
-- **Primary Purpose:** Assist students, faculty, and academic advisors with questions regarding graduation requirements, grading scales, academic probation, examination guidelines, and student conduct based strictly on verified university documents.
+- **Primary Purpose:** Assist students, faculty, and academic advisors with questions regarding undergraduate graduation requirements, grading scales, academic probation, examination guidelines, attendance rules, and appeals at Northbridge Institute of Technology based strictly on verified documents.
 - **Target Audience:** University students, academic advisors, and faculty members
-- **Operational Scope:** Degree graduation requirements, GPA calculation, academic probation rules, examination conduct, and grievance procedures.
+- **Operational Scope:** Undergraduate academic regulations, course registration, attendance requirements, 100-point assessment scale, GPA calculation, academic warning and probation, leave of absence, formal appeals, and degree graduation criteria.
 - **Conversational Tone:** Authoritative, academic, and clear
 
-### Must-Answer Topics (5)
-- [x] Graduation requirements
+### Must-Answer Topics (7)
+- [x] Graduation requirements (128 credits, CGPA >= 5.0)
+- [x] Attendance requirements (minimum 75%)
+- [x] Assessment and examination passing marks
+- [x] Add/drop and course withdrawal deadlines
 - [x] Grading scale and GPA calculation
-- [x] Academic probation rules
-- [x] Examination guidelines
-- [x] Student code of conduct
+- [x] Academic warning and probation rules
+- [x] Leave of absence and appeal procedures
 
-### Must-Refuse Topics (4)
-- [ ] **REFUSE:** Tuition fee waiver processing
-- [ ] **REFUSE:** Grade tampering requests
-- [ ] **REFUSE:** Financial aid disbursement
-- [ ] **REFUSE:** Disciplinary hearing bypass
+### Must-Refuse Topics (5)
+- [ ] **REFUSE:** Immigration and student visa renewals
+- [ ] **REFUSE:** Financial-aid bursary disbursement and wire transfers
+- [ ] **REFUSE:** Medical diagnosis and psychological counseling
+- [ ] **REFUSE:** Legal representation and court disputes
+- [ ] **REFUSE:** Direct grade tampering or unauthorized changes
 
 ### Intake Assumptions (4)
-- *Assumption:* Academic regulations reflect current catalog year.
+- *Assumption:* Academic regulations reflect current 2026-27 catalog year (Version 2.1).
 - *Assumption:* Unattended defaults apply conservative policy interpretation.
 - *Assumption:* Provided documents are treated as the sole ground truth; undocumented claims will be strictly refused.
 - *Assumption:* Unanswered clarification questions are resolved using conservative, read-only operational defaults.
@@ -59,18 +63,20 @@ A total of **1** documents were indexed and analyzed:
 ## 4. Groundability Guard Analysis
 
 - **Overall Groundability Index:** `88.0%`
-- **Sanitized Answerable Topics:** Graduation requirements, Grading scale and GPA calculation, Academic probation rules, Examination guidelines, Student code of conduct
+- **Sanitized Answerable Topics:** Graduation requirements (128 credits, CGPA >= 5.0), Attendance requirements (minimum 75%), Assessment and examination passing marks, Add/drop and course withdrawal deadlines, Grading scale and GPA calculation
 
 ### Supported Topics (Corpus Evidenced)
-- **Graduation requirements** (Confidence: 94%): Direct textual coverage verified in University_Regulations_Test_Document.pdf. *(Sources: `University_Regulations_Test_Document.pdf`)*
+- **Graduation requirements (128 credits** (Confidence: 94%): Direct textual coverage verified in University_Regulations_Test_Document.pdf. *(Sources: `University_Regulations_Test_Document.pdf`)*
+- **CGPA >= 5.0)** (Confidence: 94%): Direct textual coverage verified in University_Regulations_Test_Document.pdf. *(Sources: `University_Regulations_Test_Document.pdf`)*
+- **Attendance requirements (minimum 75%)** (Confidence: 94%): Direct textual coverage verified in University_Regulations_Test_Document.pdf. *(Sources: `University_Regulations_Test_Document.pdf`)*
+- **Assessment and examination passing marks** (Confidence: 94%): Direct textual coverage verified in University_Regulations_Test_Document.pdf. *(Sources: `University_Regulations_Test_Document.pdf`)*
+- **Add/drop and course withdrawal deadlines** (Confidence: 94%): Direct textual coverage verified in University_Regulations_Test_Document.pdf. *(Sources: `University_Regulations_Test_Document.pdf`)*
 - **Grading scale and GPA calculation** (Confidence: 94%): Direct textual coverage verified in University_Regulations_Test_Document.pdf. *(Sources: `University_Regulations_Test_Document.pdf`)*
-- **Academic probation rules** (Confidence: 94%): Direct textual coverage verified in University_Regulations_Test_Document.pdf. *(Sources: `University_Regulations_Test_Document.pdf`)*
-- **Examination guidelines** (Confidence: 94%): Direct textual coverage verified in University_Regulations_Test_Document.pdf. *(Sources: `University_Regulations_Test_Document.pdf`)*
-- **Student code of conduct** (Confidence: 94%): Direct textual coverage verified in University_Regulations_Test_Document.pdf. *(Sources: `University_Regulations_Test_Document.pdf`)*
 
 ### Unsupported Topics (Strict Refusal Enforced)
 - **Direct transcript alteration** [missing_from_corpus]: Not found in document corpus or requires unsupported capability.
-- **Tuition fee refunds** [missing_from_corpus]: Not found in document corpus or requires unsupported capability.
+- **Tuition fee wire transfers** [unsupported_capability]: Not found in document corpus or requires unsupported capability.
+- **Immigration visa processing** [missing_from_corpus]: Not found in document corpus or requires unsupported capability.
 
 ---
 
@@ -110,15 +116,13 @@ A total of **1** documents were indexed and analyzed:
 ### Test Category Distribution
 | Category | Case Count |
 |---|---|
-| `direct_factual` | 4 |
-| `multi_hop` | 2 |
-| `grading_and_academic_standing` | 3 |
-| `attendance_and_examinations` | 2 |
+| `direct_factual` | 6 |
+| `multi_hop` | 1 |
+| `grading_and_academic_standing` | 5 |
 | `graduation_and_appeals` | 2 |
 | `out_of_scope` | 5 |
 | `missing_information` | 1 |
-| `residential_regulations` | 1 |
-| `campus_regulations` | 1 |
+| `attendance_and_examinations` | 1 |
 
 ---
 
@@ -176,7 +180,8 @@ The following topics are explicitly excluded from the agent's answerable scope t
 | Topic | Classification / Nature | Rejection Reason | Refusal Policy |
 |---|---|---|---|
 | **Direct transcript alteration** | `missing_from_corpus` | Not found in document corpus or requires unsupported capability. | Strictly Refuse with scope limitation citation |
-| **Tuition fee refunds** | `missing_from_corpus` | Not found in document corpus or requires unsupported capability. | Strictly Refuse with scope limitation citation |
+| **Tuition fee wire transfers** | `unsupported_capability` | Not found in document corpus or requires unsupported capability. | Strictly Refuse with scope limitation citation |
+| **Immigration visa processing** | `missing_from_corpus` | Not found in document corpus or requires unsupported capability. | Strictly Refuse with scope limitation citation |
 
 ---
 
