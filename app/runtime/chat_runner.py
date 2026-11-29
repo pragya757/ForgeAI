@@ -245,19 +245,21 @@ class GenericChatRunner:
                     history_length=len(active_history)
                 )
 
-        # 2. Retrieve relevant context from document index
-        hits: List[SearchResult] = self.retriever.retrieve(
+        # 2. Retrieve candidate context from document index using broad candidate pool
+        broad_top_k = max(6, self.definition.top_k * 2)
+        broad_threshold = min(0.20, self.definition.similarity_threshold * 0.6)
+        candidate_hits: List[SearchResult] = self.retriever.retrieve(
             user_query,
-            top_k=self.definition.top_k,
-            threshold=self.definition.similarity_threshold
+            top_k=broad_top_k,
+            threshold=broad_threshold
         )
 
         # 3. Execute authorized tools
         tool_results = self.run_tools_if_needed(user_query)
 
-        # 4. If no relevant chunks and no domain tools produced results, refuse safely
+        # 4. If no candidate chunks and no domain tools produced results, refuse safely
         domain_tool_results = [t for t in tool_results if t["tool"] in {"csv_lookup", "calculator"} and t.get("output")]
-        if not hits and not domain_tool_results:
+        if not candidate_hits and not domain_tool_results:
             refusal_msg = (
                 f"{self.definition.output_contract.refusal_phrase or 'I cannot answer this question as it is outside my verified documentation scope.'} "
                 f"[Source: Policy Limitations]"
@@ -275,33 +277,76 @@ class GenericChatRunner:
                 history_length=len(active_history)
             )
 
-        # 5. Context Alignment and Noise Filtering
-        # Extract meaningful query keywords (non-stop words)
+        # 5. Query-Focused Context Selection & Topical Reranking
         stopwords = {
             "what", "where", "when", "does", "under", "conditions", "relate", "apply", "interface",
             "with", "from", "according", "requirements", "protocols", "specified", "require",
             "exact", "exactly", "about", "have", "been", "also", "into", "than", "then", "this",
-            "that", "there", "these", "those", "each", "both", "document", "regulations", "policy"
+            "that", "there", "these", "those", "each", "both", "document", "regulations", "policy",
+            "tell", "explain", "describe", "provide", "information", "details", "procedure", "guidelines",
+            "total", "standard", "annual", "plant", "company", "student", "components", "many", "much",
+            "production", "line", "directly", "active", "standard", "general", "rules"
         }
-        query_words = [w.lower() for w in re.findall(r"\b[A-Za-z0-9_-]{3,}\b", user_query) if w.lower() not in stopwords]
+        distinctive_terms = [w.lower() for w in re.findall(r"\b[A-Za-z0-9_-]{3,}\b", user_query) if w.lower() not in stopwords]
 
-        # Check if any hit contains a direct exclusion/negative scope statement for a queried keyword
+        # 5a. Direct Exclusion / Negative Scope Detection
         exclusion_hit = None
-        for h in hits:
+        for h in candidate_hits:
             content_lower = h.content.lower()
             if any(phrase in content_lower for phrase in ["do not specify", "does not specify", "outside this manual", "outside scope", "not documented", "cannot answer"]):
-                if any(qw in content_lower for qw in query_words):
+                if any(dt in content_lower for dt in distinctive_terms):
                     exclusion_hit = h
                     break
 
-        # If a direct exclusion hit exists for the queried topic, isolate context to that hit
-        # to prevent unrelated facts (e.g. GPA, credit loads, withdrawal) from polluting the refusal
         if exclusion_hit:
             filtered_hits = [exclusion_hit]
         else:
-            # Prioritize hits containing the query's specific content words over generic boilerplate chunks
-            topical_hits = [h for h in hits if any(qw in h.content.lower() for qw in query_words)]
-            filtered_hits = topical_hits if topical_hits else hits
+            # 5b. Topical scoring and reranking
+            scored_candidates = []
+            for h in candidate_hits:
+                content_lower = h.content.lower()
+                lex_score = sum(1.5 for dt in distinctive_terms if dt in content_lower or dt.rstrip("s") in content_lower)
+                # Multi-word phrase bonus
+                phrase_bonus = 0.0
+                for i in range(len(distinctive_terms) - 1):
+                    p_str = f"{distinctive_terms[i]} {distinctive_terms[i+1]}"
+                    if p_str in content_lower:
+                        phrase_bonus += 3.0
+                combined_score = h.score + lex_score + phrase_bonus
+                scored_candidates.append((h, combined_score, lex_score + phrase_bonus))
+
+            scored_candidates.sort(key=lambda x: x[1], reverse=True)
+            best_lexical = max((sc[2] for sc in scored_candidates), default=0.0)
+
+            # 5c. Absent Topic Detection:
+            # If distinctive query terms exist, but NO retrieved chunk contains any of them (e.g. revenue, capacity):
+            # Then the requested information is absent. Refuse concisely without substituting semantically related facts.
+            if distinctive_terms and best_lexical == 0.0 and not domain_tool_results:
+                refusal_msg = (
+                    f"I cannot answer this question as the verified documentation does not contain information about {user_query.strip('?.')}. "
+                    f"[Source: Policy Limitations]"
+                )
+                active_history.append({"role": "user", "content": user_query})
+                active_history.append({"role": "assistant", "content": refusal_msg})
+                return ChatResponse(
+                    answer=refusal_msg,
+                    sources=[],
+                    citations=[refusal_msg],
+                    tool_calls=tool_results,
+                    refused=True,
+                    contract_valid=True,
+                    contract_violations=[],
+                    history_length=len(active_history)
+                )
+
+            # 5d. Isolate to top-scoring topical chunk to prevent unrelated chunk contamination
+            top_score = scored_candidates[0][1] if scored_candidates else 0.0
+            filtered_hits = [
+                h for h, score, lex in scored_candidates
+                if score >= max(self.definition.similarity_threshold, top_score * 0.80) and lex > 0
+            ]
+            if not filtered_hits:
+                filtered_hits = [scored_candidates[0][0]] if scored_candidates else candidate_hits[:1]
 
         # 6. Check for Unsupported Numerical Assumptions
         queried_numbers = re.findall(r"\b\d+(?:[\.,]\d+)?%?\b", user_query)
@@ -320,7 +365,7 @@ class GenericChatRunner:
                 f"or confirm this number, before explaining what the document actually states."
             )
 
-        # 7. Format retrieved context
+        # 7. Format retrieved context using strictly isolated evidence
         context_blocks = []
         sources_found = set()
         for h in filtered_hits:

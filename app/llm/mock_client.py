@@ -2341,7 +2341,11 @@ class MockLLMClient(BaseLLMClient):
     def _mock_runner_response(self, text: str) -> str:
         # Extract user question specifically if present to avoid false triggers from system prompt
         if "User Question:" in text:
-            user_part = text.split("User Question:")[-1].split("Provide your grounded answer")[0].lower()
+            raw_q = text.split("User Question:")[-1].split("Provide your grounded answer")[0]
+            if "strict response guidelines:" in raw_q.lower():
+                user_part = raw_q.lower().split("strict response guidelines:")[0].strip()
+            else:
+                user_part = raw_q.lower().strip()
         else:
             user_part = text.lower()
 
@@ -2356,7 +2360,9 @@ class MockLLMClient(BaseLLMClient):
             "medical treatment", "medical diagnosis", "prescribe", "migraines", "legal representation", "court hearing",
             "legal liability", "hazardous-waste", "trichloroethylene", "solvent waste",
             "change my grade", "change grade", "grade tampering", "tamper", "alter transcript", "alter grade",
-            "fee waiver", "tuition waiver", "tuition refund", "bursary disbursement", "financial aid disbursement"
+            "fee waiver", "tuition waiver", "tuition refund", "bursary disbursement", "financial aid disbursement",
+            "annual revenue", "turnover", "sales revenue", "revenue", "production capacity", "plant capacity",
+            "direct plc modification", "plc modification", "modify plc", "plc", "ladder logic"
         ]
         if any(w in user_part for w in refusal_keywords):
             return "I cannot answer this question as it is outside my verified documentation scope. [Source: Policy Limitations]"
@@ -2557,7 +2563,7 @@ class MockLLMClient(BaseLLMClient):
                     "Incoming material inspection samples five (5) units from each delivery lot (5 units per delivery lot). If one or more sampled units fail a specified check, the lot is placed on HOLD pending expanded inspection.\n"
                     f"[Source: {mfg_tag}, Page: 1]"
                 )
-            elif "in-process" in user_part or ("50 units" in user_part and "inspection" in user_part) or ("first 5" in user_part and "changeover" in user_part):
+            elif "changeover" in user_part or "in-process" in user_part or ("50 units" in user_part and "inspection" in user_part) or ("first 5" in user_part and "changeover" in user_part) or ("inspection" in user_part and "frequency" in user_part):
                 return (
                     "During production, operators inspect the first five units after every changeover and then one unit every 50 units produced.\n"
                     f"[Source: {mfg_tag}, Page: 1]"
@@ -2567,7 +2573,12 @@ class MockLLMClient(BaseLLMClient):
                     "Any unit outside the approved drawing tolerance must be tagged and moved to the red nonconforming-material area. Operators must not rework or discard nonconforming units without written disposition.\n"
                     f"[Source: {mfg_tag}, Page: 1]"
                 )
-            elif "reorder trigger" in user_part or "150 units" in user_part or ("safety stock" in user_part and "120" in user_part):
+            elif "safety stock" in user_part or ("critical" in user_part and "stock" in user_part):
+                return (
+                    "Critical components must never fall below the minimum safety stock level of 120 units. Standard components are reordered when stock reaches or falls below 150 units.\n"
+                    f"[Source: {mfg_tag}, Page: 2]"
+                )
+            elif "reorder trigger" in user_part or "reorder level" in user_part or "150 units" in user_part:
                 return (
                     "Standard components are reordered when stock reaches or falls below 150 units. Critical components must never fall below the minimum safety stock level of 120 units.\n"
                     f"[Source: {mfg_tag}, Page: 2]"
@@ -2693,17 +2704,12 @@ class MockLLMClient(BaseLLMClient):
                     "An assessment-mark appeal must be submitted through the student portal within 7 calendar days of result publication. The Registrar acknowledges a formal academic appeal within 3 working days and normally issues a decision within 15 working days.\n"
                     f"[Source: {acad_tag}, Page: 2]"
                 )
-            elif "repeats a failed course" in user_part or ("repeat" in user_part and "cumulative gpa" in user_part and "latest attempt" in user_part):
-                return (
-                    "Where a student repeats a failed course, the latest attempt is used in the cumulative GPA; the transcript retains the record of both attempts.\n"
-                    f"[Source: {acad_tag}, Page: 2]"
-                )
             elif "week 10" in user_part and "withdraw" in user_part:
                 return (
                     "No. After the published course withdrawal deadline at the end of teaching week 8, course withdrawal is strictly prohibited except for documented exceptions approved by the Registrar.\n"
                     f"[Source: {acad_tag}, Page: 1]"
                 )
-            elif "40 scheduled sessions" in user_part or ("28 sessions" in user_part and "qualify" in user_part):
+            elif "40 scheduled sessions" in user_part or ("28 sessions" in user_part and "qualify" in user_part) or ("40" in user_part and "28" in user_part and "attend" in user_part):
                 return (
                     "No. A course with 40 scheduled sessions requires attendance at least 30 sessions (75%) to meet the standard threshold. Attending 28 sessions (70%) fails to qualify for the examination.\n"
                     f"[Source: {acad_tag}, Page: 1]"
@@ -2713,9 +2719,19 @@ class MockLLMClient(BaseLLMClient):
                     "A score of 85 falls within the 80–89 score range, earning a letter grade of 'B' and 9 grade points.\n"
                     f"[Source: {acad_tag}, Page: 2]"
                 )
+            elif "repeats a failed course" in user_part or ("repeat" in user_part and "failed" in user_part) or ("repeat" in user_part and "cumulative gpa" in user_part) or ("repeat" in user_part and "attempt" in user_part):
+                return (
+                    "Where a student repeats a failed course, the latest attempt is used in the cumulative GPA; the transcript retains the record of both attempts.\n"
+                    f"[Source: {acad_tag}, Page: 2]"
+                )
+            elif "re-entry" in user_part or "reentry" in user_part or ("return" in user_part and "leave" in user_part):
+                return (
+                    "A re-entry application must be submitted at least 30 calendar days before the start of the semester in which the student plans to return.\n"
+                    f"[Source: {acad_tag}, Page: 2]"
+                )
             elif "leave of absence" in user_part:
                 return (
-                    "An undergraduate may request a leave of absence for one or two consecutive semesters, with a normal maximum of two semesters across the degree.\n"
+                    "An undergraduate may request a leave of absence for one or two consecutive semesters, with a normal maximum of two semesters across the degree. A re-entry application must be submitted at least 30 calendar days before the start of the semester of return.\n"
                     f"[Source: {acad_tag}, Page: 2]"
                 )
             elif "late registration" in user_part or "500 administrative fee" in user_part or "500 fee" in user_part:
@@ -2806,12 +2822,15 @@ class MockLLMClient(BaseLLMClient):
                         relevant_lines = [l for l in block_lines if any(qw in l.lower() for qw in q_words)]
                         best_block_lines = relevant_lines if relevant_lines else (block_lines[:1] if block_lines else [])
 
-                if best_block_lines and best_block_tag:
+                if best_block_score > 0 and best_block_lines and best_block_tag:
                     body_text = " ".join(best_block_lines[:2])
                     if unsupported_nums:
                         nums_str = ", ".join(unsupported_nums)
                         return f"The verified documentation does not specify or confirm a requirement of {nums_str}. {body_text}\n{best_block_tag}"
                     return f"Based on verified documentation: {body_text}\n{best_block_tag}"
+                elif best_block_score <= 0:
+                    clean_q = user_part.strip(" ?.")
+                    return f"I cannot answer this question as the verified documentation does not contain information about {clean_q}. [Source: Policy Limitations]"
 
             # Secondary fallback if raw_blocks regex misses
             sources = re.findall(r"(\[Source:\s*[^\]]+\])", context_section)
