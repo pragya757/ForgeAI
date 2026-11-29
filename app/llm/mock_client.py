@@ -2633,7 +2633,17 @@ class MockLLMClient(BaseLLMClient):
             conduct_tag = single_doc or "student_code_of_conduct.pdf"
 
             # Authentic Northbridge Institute of Technology Regulations (v2.1)
-            if ("graduation" in user_part and "credit" in user_part) or ("graduation" in user_part and "cgpa" in user_part) or "graduation requirements" in user_part:
+            if "128" in user_part and any(w in user_part for w in ["credit", "graduate", "graduation", "degree"]):
+                return (
+                    "The academic regulations do not specify or require exactly 128 credits to graduate. To qualify for an undergraduate award, a student must complete all programme-required credits, satisfy compulsory course requirements, achieve a cumulative GPA of at least 5.0, and clear all institutional property and administrative holds.\n"
+                    f"[Source: {acad_tag}, Page: 3]"
+                )
+            elif "scholarship" in user_part:
+                return (
+                    "The academic regulations do not specify scholarship amounts, criteria, or application procedures. Section 10 explicitly lists scholarships as outside this manual; questions about scholarships must be referred to the relevant institutional office.\n"
+                    f"[Source: {acad_tag}, Page: 3]"
+                )
+            elif any(w in user_part for w in ["graduation", "graduate", "undergraduate award", "degree award"]) and any(c in user_part for c in ["credit", "cgpa", "requirement", "qualify"]):
                 return (
                     "To qualify for an undergraduate award, a student must complete all programme-required credits, satisfy compulsory course requirements, achieve a cumulative GPA of at least 5.0, and clear all institutional property and administrative holds.\n"
                     f"[Source: {acad_tag}, Page: 3]"
@@ -2758,37 +2768,50 @@ class MockLLMClient(BaseLLMClient):
                 else:
                     target_blocks = raw_blocks
 
-                # Extract relevant lines and citation tags
-                matched_lines = []
-                used_tags = []
-                q_words = [w.strip("?,.:;!") for w in user_part.split()
-                           if len(w) > 2 and w.lower() not in {"what", "where", "when", "does", "under", "conditions", "relate", "apply", "interface", "with", "from", "according", "requirements", "protocols", "specified"}]
+                # Extract content keywords from user query
+                q_words = [w.strip("?,.:;!'\"()[]") for w in user_part.split()
+                           if len(w) > 2 and w.lower() not in {"what", "where", "when", "does", "under", "conditions", "relate", "apply", "interface", "with", "from", "according", "requirements", "protocols", "specified", "document", "policy", "guidelines", "exact", "exactly"}]
+
+                # 1. Direct Negative/Refusal Scope Detection:
+                # If any line states that a queried topic is not specified / outside the manual, return a concise refusal immediately
+                for tag, content in target_blocks:
+                    for line in content.split("\n"):
+                        clean_line = line.strip(" •-\t\r")
+                        if not clean_line or clean_line.startswith("[Source:") or clean_line.startswith("[Tool:"):
+                            continue
+                        line_lower = clean_line.lower()
+                        if any(phrase in line_lower for phrase in ["do not specify", "does not specify", "outside this manual", "outside scope", "not documented", "cannot answer"]):
+                            if any(qw in line_lower for qw in q_words):
+                                clean_tag = tag.strip()
+                                return f"The verified documentation does not specify {clean_line}.\n{clean_tag}"
+
+                # 2. Unsupported Numerical Assumptions Detection:
+                # If user asks about a specific number/quantity not present in the verified context, explicitly state it
+                q_nums = re.findall(r"\b\d+(?:[\.,]\d+)?%?\b", user_part)
+                unsupported_nums = [n for n in q_nums if n not in context_section]
+
+                # 3. Find the single best matching block and lines (never concatenate unrelated blocks)
+                best_block_tag = None
+                best_block_lines = []
+                best_block_score = -1
 
                 for tag, content in target_blocks:
-                    lines = [l.strip() for l in content.split("\n") if l.strip() and not l.startswith("[Source:") and not l.startswith("[Tool:")]
-                    best_line = None
-                    best_score = 0
-                    for line in lines:
-                        score = sum(1 for w in q_words if w in line.lower())
-                        if score > best_score:
-                            best_score = score
-                            best_line = line
-                    found_line = best_line if best_score > 0 else (lines[0] if lines else None)
+                    block_lines = [l.strip(" •-\t\r") for l in content.split("\n")
+                                   if l.strip() and not l.startswith("[Source:") and not l.startswith("[Tool:")]
+                    block_score = sum(1 for line in block_lines for qw in q_words if qw in line.lower())
+                    if block_score > best_block_score:
+                        best_block_score = block_score
+                        best_block_tag = tag.strip()
+                        # Filter to the most relevant lines within this specific block
+                        relevant_lines = [l for l in block_lines if any(qw in l.lower() for qw in q_words)]
+                        best_block_lines = relevant_lines if relevant_lines else (block_lines[:1] if block_lines else [])
 
-                    if found_line and found_line not in matched_lines:
-                        matched_lines.append(found_line)
-                        clean_tag = tag.strip()
-                        if clean_tag not in used_tags:
-                            used_tags.append(clean_tag)
-
-                if matched_lines:
-                    answer_text = " In parallel, ".join(matched_lines) if len(matched_lines) > 1 and len(used_tags) > 1 else (
-                        " Furthermore, ".join(matched_lines) if len(matched_lines) > 1 else matched_lines[0]
-                    )
-                    citations_str = " ".join(used_tags)
-                    if any(phrase in answer_text.lower() for phrase in ["does not address", "does not provide", "does not specify", "outside this manual", "outside scope", "must be referred to", "cannot answer"]):
-                        return f"I cannot answer this question as it is outside my verified documentation scope. {answer_text}\n{citations_str}"
-                    return f"Based on verified documentation: {answer_text}\n{citations_str}"
+                if best_block_lines and best_block_tag:
+                    body_text = " ".join(best_block_lines[:2])
+                    if unsupported_nums:
+                        nums_str = ", ".join(unsupported_nums)
+                        return f"The verified documentation does not specify or confirm a requirement of {nums_str}. {body_text}\n{best_block_tag}"
+                    return f"Based on verified documentation: {body_text}\n{best_block_tag}"
 
             # Secondary fallback if raw_blocks regex misses
             sources = re.findall(r"(\[Source:\s*[^\]]+\])", context_section)

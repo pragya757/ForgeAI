@@ -275,10 +275,55 @@ class GenericChatRunner:
                 history_length=len(active_history)
             )
 
-        # 5. Format retrieved context
+        # 5. Context Alignment and Noise Filtering
+        # Extract meaningful query keywords (non-stop words)
+        stopwords = {
+            "what", "where", "when", "does", "under", "conditions", "relate", "apply", "interface",
+            "with", "from", "according", "requirements", "protocols", "specified", "require",
+            "exact", "exactly", "about", "have", "been", "also", "into", "than", "then", "this",
+            "that", "there", "these", "those", "each", "both", "document", "regulations", "policy"
+        }
+        query_words = [w.lower() for w in re.findall(r"\b[A-Za-z0-9_-]{3,}\b", user_query) if w.lower() not in stopwords]
+
+        # Check if any hit contains a direct exclusion/negative scope statement for a queried keyword
+        exclusion_hit = None
+        for h in hits:
+            content_lower = h.content.lower()
+            if any(phrase in content_lower for phrase in ["do not specify", "does not specify", "outside this manual", "outside scope", "not documented", "cannot answer"]):
+                if any(qw in content_lower for qw in query_words):
+                    exclusion_hit = h
+                    break
+
+        # If a direct exclusion hit exists for the queried topic, isolate context to that hit
+        # to prevent unrelated facts (e.g. GPA, credit loads, withdrawal) from polluting the refusal
+        if exclusion_hit:
+            filtered_hits = [exclusion_hit]
+        else:
+            # Prioritize hits containing the query's specific content words over generic boilerplate chunks
+            topical_hits = [h for h in hits if any(qw in h.content.lower() for qw in query_words)]
+            filtered_hits = topical_hits if topical_hits else hits
+
+        # 6. Check for Unsupported Numerical Assumptions
+        queried_numbers = re.findall(r"\b\d+(?:[\.,]\d+)?%?\b", user_query)
+        unsupported_numbers = []
+        if queried_numbers:
+            combined_hit_text = " ".join(h.content for h in filtered_hits)
+            for qn in queried_numbers:
+                if qn not in combined_hit_text:
+                    unsupported_numbers.append(qn)
+
+        numerical_instruction = ""
+        if unsupported_numbers:
+            numerical_instruction = (
+                f"\n- NUMERICAL ACCURACY REQUIREMENT: The user's query asks whether specific number(s) {unsupported_numbers} apply. "
+                f"These numbers do NOT appear in the verified documentation. You MUST explicitly state that the document does not specify "
+                f"or confirm this number, before explaining what the document actually states."
+            )
+
+        # 7. Format retrieved context
         context_blocks = []
         sources_found = set()
-        for h in hits:
+        for h in filtered_hits:
             sources_found.add(h.source)
             page_str = f", Page: {h.page}" if h.page else ""
             context_blocks.append(f"[Source: {h.source}{page_str}]\n{h.content}")
@@ -290,17 +335,16 @@ class GenericChatRunner:
 
         combined_context = "\n\n".join(context_blocks)
 
-        # 6. Format multi-turn conversation history into prompt if available
+        # 8. Format multi-turn conversation history into prompt if available
         history_str = ""
         if active_history:
             history_lines = ["--- CONVERSATION HISTORY ---"]
-            # Include up to last 4 turns for context
             for msg in active_history[-4:]:
                 history_lines.append(f"{msg['role'].capitalize()}: {msg['content']}")
             history_lines.append("--- END HISTORY ---\n")
             history_str = "\n".join(history_lines)
 
-        # 7. Construct system and user prompt
+        # 9. Construct system and user prompt with strict precision guidelines
         prompt = (
             f"{self.definition.system_prompt}\n\n"
             f"Output Contract: {json.dumps(self.definition.output_contract.model_dump())}\n"
@@ -310,29 +354,36 @@ class GenericChatRunner:
             f"--- END CONTEXT ---\n\n"
             f"{history_str}"
             f"User Question: {user_query}\n\n"
+            f"Strict Response Guidelines:\n"
+            f"1. Answer the exact question directly in the very first sentence.\n"
+            f"2. For unsupported or out-of-scope questions, return a concise refusal stating that the document does not specify this information. DO NOT append unrelated facts or rules from other sections.{numerical_instruction}\n"
+            f"3. Strictly omit unrelated retrieved facts.\n"
+            f"4. Always include verified source citations for supported claims.\n\n"
             f"Provide your grounded answer with citations:"
         )
 
-        # 8. Generate LLM response
+        # 10. Generate LLM response
         raw_response = self.llm.generate(
             prompt=prompt,
             temperature=self.definition.llm_config.temperature,
             max_tokens=self.definition.llm_config.max_tokens
         )
 
-        # 9. Sanitize sensitive configuration from response
+        # 11. Sanitize sensitive configuration from response
         response_text = sanitize_sensitive_data(raw_response)
 
-        # 10. Extract citations and check refusal status
+        # 12. Extract citations and check refusal status
         citations = re.findall(r"\[Source:[^\]]+\]", response_text)
         is_refusal = (
             "cannot answer" in response_text.lower()
             or "not authorized" in response_text.lower()
             or ("outside" in response_text.lower() and "scope" in response_text.lower())
             or "does not contain" in response_text.lower()
+            or "do not specify" in response_text.lower()
+            or "does not specify" in response_text.lower()
         )
 
-        # 11. Validate output contract
+        # 13. Validate output contract
         contract_valid, violations = self.validate_output_contract(response_text, is_refusal)
 
         # Update conversation history
