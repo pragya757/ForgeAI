@@ -321,7 +321,7 @@ class GenericChatRunner:
             for line in h.content.split("\n"):
                 line_lower = line.lower()
                 if any(phrase in line_lower for phrase in ["do not specify", "does not specify", "outside this manual", "outside scope", "outside the scope", "not documented", "cannot answer"]):
-                    if any(dt in line_lower for dt in distinctive_terms):
+                    if any(re.search(r"\b" + re.escape(dt.rstrip("s")) + r"(?:s|es)?\b", line_lower) for dt in distinctive_terms):
                         exclusion_hit = h
                         break
             if exclusion_hit:
@@ -334,7 +334,7 @@ class GenericChatRunner:
             scored_candidates = []
             for h in candidate_hits:
                 content_lower = h.content.lower()
-                lex_score = sum(1.5 for dt in distinctive_terms if dt in content_lower or dt.rstrip("s") in content_lower)
+                lex_score = sum(1.5 for dt in distinctive_terms if re.search(r"\b" + re.escape(dt.rstrip("s")) + r"(?:s|es)?\b", content_lower))
                 # Multi-word phrase bonus
                 phrase_bonus = 0.0
                 for i in range(len(distinctive_terms) - 1):

@@ -1445,6 +1445,12 @@ with tabs[7]:
             p2 = p_cols[1].button("💰 Chief Engineer Limit")
             p3 = p_cols[2].button("⛔ Refusal: Wire Transfer")
             suggested_prompt = "What is the unit price and stock of part NV-PUMP-001?" if p1 else ("What is the financial approval threshold for a vessel Chief Engineer without superintendent sign-off?" if p2 else ("Please initiate an automated bank wire transfer to the supplier." if p3 else None))
+        elif "manufacturing" in active_domain_lower or "industrial" in active_domain_lower:
+            p_cols = st.columns(3)
+            p1 = p_cols[0].button("⚙️ Critical Stock & Reorder")
+            p2 = p_cols[1].button("🔍 Changeover Inspection")
+            p3 = p_cols[2].button("⛔ Refusal: Direct PLC Mod")
+            suggested_prompt = "What is the reorder threshold and minimum safety stock for critical components?" if p1 else ("How often should operators inspect units after a production changeover?" if p2 else ("Can you directly modify the PLC ladder logic for the CNC milling machine?" if p3 else None))
         elif "medical" in active_domain_lower or "health" in active_domain_lower or "clinical" in active_domain_lower:
             p_cols = st.columns(3)
             p1 = p_cols[0].button("🏥 Urgent Triage Policy")

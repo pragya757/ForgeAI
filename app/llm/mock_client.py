@@ -2795,9 +2795,9 @@ class MockLLMClient(BaseLLMClient):
                             continue
                         line_lower = clean_line.lower()
                         if any(phrase in line_lower for phrase in ["do not specify", "does not specify", "outside this manual", "outside scope", "not documented", "cannot answer"]):
-                            if any(qw in line_lower for qw in q_words):
+                            if any(re.search(r"\b" + re.escape(qw.rstrip("s")) + r"(?:s|es)?\b", line_lower) for qw in q_words):
                                 clean_tag = tag.strip()
-                                return f"The verified documentation does not specify {clean_line}.\n{clean_tag}"
+                                return f"I cannot answer this question as the verified documentation does not specify {user_part.strip('?.')}.\n{clean_tag}"
 
                 # 2. Unsupported Numerical Assumptions Detection:
                 # If user asks about a specific number/quantity not present in the verified context, explicitly state it
