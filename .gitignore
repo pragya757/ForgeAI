@@ -8,4 +8,5 @@ __pycache__
 outputs/runs/
 outputs/sessions/
 outputs/test_*
+*_backup.*
 
