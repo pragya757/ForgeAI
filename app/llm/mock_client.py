@@ -2558,12 +2558,14 @@ class MockLLMClient(BaseLLMClient):
                     "The weekly maintenance window is scheduled every Sunday from 06:00 to 10:00, during which production lines are stopped.\n"
                     f"[Source: {mfg_tag}, Page: 1]"
                 )
-            elif ("sample size" in user_part and "lot" in user_part) or ("incoming" in user_part and any(w in user_part for w in ["sample", "inspection", "lot", "delivery"])):
+            # 1. Incoming inspection, sample size, failure & HOLD procedure
+            elif ("sample" in user_part and any(w in user_part for w in ["inspection", "size", "incoming", "lot", "delivery", "fail", "unit", "sampled"])) or ("incoming" in user_part and any(w in user_part for w in ["inspection", "sample", "check", "lot", "fail", "hold", "one sampled", "fails"])):
                 return (
                     "Incoming material inspection samples five (5) units from each delivery lot (5 units per delivery lot). If one or more sampled units fail a specified check, the lot is placed on HOLD pending expanded inspection.\n"
                     f"[Source: {mfg_tag}, Page: 1]"
                 )
-            elif "changeover" in user_part or "in-process" in user_part or ("50 units" in user_part and "inspection" in user_part) or ("first 5" in user_part and "changeover" in user_part) or ("inspection" in user_part and "frequency" in user_part):
+            # 2. In-process inspection & changeover frequency
+            elif "changeover" in user_part or "in-process" in user_part or ("50 units" in user_part and "inspection" in user_part) or ("first 5" in user_part and "changeover" in user_part) or ("inspection" in user_part and any(w in user_part for w in ["frequency", "how often", "changeover", "after a"])):
                 return (
                     "During production, operators inspect the first five units after every changeover and then one unit every 50 units produced.\n"
                     f"[Source: {mfg_tag}, Page: 1]"
@@ -2573,12 +2575,8 @@ class MockLLMClient(BaseLLMClient):
                     "Any unit outside the approved drawing tolerance must be tagged and moved to the red nonconforming-material area. Operators must not rework or discard nonconforming units without written disposition.\n"
                     f"[Source: {mfg_tag}, Page: 1]"
                 )
-            elif "safety stock" in user_part or ("critical" in user_part and "stock" in user_part):
-                return (
-                    "Critical components must never fall below the minimum safety stock level of 120 units. Standard components are reordered when stock reaches or falls below 150 units.\n"
-                    f"[Source: {mfg_tag}, Page: 2]"
-                )
-            elif "reorder trigger" in user_part or "reorder level" in user_part or "150 units" in user_part:
+            # 3. Safety stock and reorder threshold for critical & standard components
+            elif any(w in user_part for w in ["reorder", "safety stock"]) and any(c in user_part for c in ["critical", "threshold", "level", "trigger", "standard", "stock", "120", "150"]):
                 return (
                     "Standard components are reordered when stock reaches or falls below 150 units. Critical components must never fall below the minimum safety stock level of 120 units.\n"
                     f"[Source: {mfg_tag}, Page: 2]"
@@ -2635,7 +2633,7 @@ class MockLLMClient(BaseLLMClient):
                     f"[Source: {mfg_tag}, Page: 1]"
                 )
 
-        has_academic_docs = any(f in text.lower() for f in ["academic_regulations", "examination_guidelines", "student_code_of_conduct", "university_regulations", "university", "regulations"])
+        has_academic_docs = (not has_mfg_docs and not has_hr_docs and not has_procurement_docs) and any(f in text.lower() for f in ["academic_regulations", "examination_guidelines", "student_code_of_conduct", "university_regulations", "university regulations", "northbridge"])
         if has_academic_docs:
             doc_matches = re.findall(r"([A-Za-z0-9_\-]+\.(?:pdf|txt|csv|md))", text, re.IGNORECASE)
             single_doc = doc_matches[0] if (doc_matches and any("university_regulations" in d.lower() for d in doc_matches)) else None

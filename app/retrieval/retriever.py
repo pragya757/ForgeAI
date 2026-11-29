@@ -27,19 +27,28 @@ class FAISSRetriever:
         chunk_overlap: int = 100,
         top_k: int = 4,
         similarity_threshold: float = 0.35,
+        allowed_sources: Optional[List[str]] = None,
     ):
         self.embedding_model_name = embedding_model_name
         self.chunk_size = chunk_size
         self.chunk_overlap = chunk_overlap
         self.top_k = top_k
         self.similarity_threshold = similarity_threshold
+        self.allowed_sources = [os.path.basename(s).lower() for s in allowed_sources] if allowed_sources else None
 
         self.embedder = EmbeddingModel(model_name=embedding_model_name)
         self.index: Optional[faiss.Index] = None
         self.chunks: List[Chunk] = []
 
+    def get_indexed_sources(self) -> List[str]:
+        """Return list of distinct source document filenames indexed."""
+        return list(dict.fromkeys(os.path.basename(c.source) for c in self.chunks))
+
     def index_documents(self, documents: List[RawDocument]) -> int:
         """Chunk documents, compute embeddings, and build the FAISS index."""
+        if self.allowed_sources:
+            documents = [d for d in documents if os.path.basename(d.source).lower() in self.allowed_sources]
+
         chunker = Chunker(chunk_size=self.chunk_size, chunk_overlap=self.chunk_overlap)
         self.chunks = chunker.chunk_documents(documents)
 
@@ -89,6 +98,10 @@ class FAISSRetriever:
                 continue
             float_score = float(score)
             c = self.chunks[idx]
+
+            # Strict corpus isolation filter
+            if self.allowed_sources and os.path.basename(c.source).lower() not in self.allowed_sources:
+                continue
 
             # Source-awareness: If the query explicitly references a document name,
             # give a relevance boost to chunks from that source

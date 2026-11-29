@@ -503,14 +503,27 @@ with st.sidebar:
             }
         else:
             clean_tag = preset_choice.split(":")[0].strip().replace(" ", "_").upper()
-            run_data = last_run or loaded_demo
-            run_id = st.session_state.get("active_run_id") or f"DEMO-{clean_tag}"
-            agent_name = st.session_state.get("active_agent_name") or active_preset["domain"] + " Assistant"
-            domain = st.session_state.get("active_domain") or active_preset["domain"]
-            source = st.session_state.get("active_run_source") or f"Pre-Built Artifacts ({active_preset['artifacts']})"
-            timestamp = st.session_state.get("active_run_timestamp") or "Pre-Built Benchmark Artifacts"
-            doc_folder = st.session_state.get("doc_folder") or active_preset["docs"]
-            artifacts_dir = st.session_state.get("artifacts_dir") or active_preset["artifacts"]
+            artifacts_dir = active_preset["artifacts"]
+            doc_folder = active_preset["docs"]
+            domain = active_preset["domain"]
+
+            # Only use last_run if it was executed for THIS preset
+            run_data = None
+            if last_run and st.session_state.get("active_run_preset") == preset_choice:
+                run_data = last_run
+            else:
+                run_data = loaded_demo or _load_artifacts_from_dir(artifacts_dir)
+
+            req_obj = run_data.get("requirements") if run_data else {}
+            agent_obj = run_data.get("agent_definition") if run_data else {}
+            agent_name = (
+                safe_to_dict(req_obj).get("agent_name")
+                or safe_to_dict(agent_obj).get("agent_name")
+                or f"{domain} Assistant"
+            )
+            run_id = f"DEMO-{clean_tag}"
+            source = f"Pre-Built Artifacts ({artifacts_dir})"
+            timestamp = "Pre-Built Benchmark Artifacts"
 
             return {
                 "mode": "preset",
@@ -566,15 +579,21 @@ with st.sidebar:
         return True
 
     # Detect preset switch and isolate session state to prevent cross-preset artifact contamination
-    if not st.session_state.get("is_custom_upload_active"):
-        if st.session_state.get("active_preset_name") != preset_choice:
-            st.session_state["active_preset_name"] = preset_choice
-            st.session_state["live_chat_history"] = []
-            st.session_state["clarification_questions"] = None
+    if st.session_state.get("active_preset_name") != preset_choice:
+        st.session_state["active_preset_name"] = preset_choice
+        st.session_state["live_chat_history"] = []
+        st.session_state["clarification_questions"] = None
+        st.session_state["last_run"] = None
+        st.session_state["loaded_demo"] = None
+        if preset_choice != "Custom Agent Build":
+            st.session_state["is_custom_upload_active"] = False
+            st.session_state["active_ingestion_result"] = None
+            st.session_state["last_uploaded_fingerprint"] = None
             _load_artifacts_to_session(active_preset["artifacts"], active_preset["docs"], preset_choice, active_preset["domain"])
-        elif "loaded_demo" not in st.session_state and "last_run" not in st.session_state:
-            _load_artifacts_to_session(active_preset["artifacts"], active_preset["docs"], preset_choice, active_preset["domain"])
-    else:
+    elif not st.session_state.get("is_custom_upload_active") and "loaded_demo" not in st.session_state and "last_run" not in st.session_state:
+        _load_artifacts_to_session(active_preset["artifacts"], active_preset["docs"], preset_choice, active_preset["domain"])
+
+    if st.session_state.get("is_custom_upload_active"):
         st.warning("⚠️ **Isolated Custom Session Active**\nPreset selection is NOT controlling this session. Artifacts and knowledge corpus are strictly isolated to custom uploads.")
         if st.button("⬅️ Discard Custom Upload & Return to Preset"):
             st.session_state["is_custom_upload_active"] = False

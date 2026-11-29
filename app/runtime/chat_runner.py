@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 
 from app.llm import get_llm_client, BaseLLMClient
 from app.schemas.agent_definition import AgentDefinition
-from app.retrieval import FAISSRetriever, SearchResult
+from app.retrieval import FAISSRetriever, SearchResult, DocumentLoader
 from app.tools.registry import registry, sanitize_sensitive_data
 
 class ChatResponse(BaseModel):
@@ -61,35 +61,56 @@ class GenericChatRunner:
         self.llm = llm_client or get_llm_client()
         self.history: List[Dict[str, str]] = []
 
-        # 2. Document Index Loading
+        # 2. Document Index Loading with Portable Path Resolution & Strict Corpus Isolation
+        resolved_folder = None
         if doc_folder and os.path.exists(doc_folder):
-            self.doc_folder = os.path.abspath(doc_folder)
-        elif getattr(self.definition, "corpus_directory", None) and os.path.exists(self.definition.corpus_directory):
-            self.doc_folder = os.path.abspath(self.definition.corpus_directory)
+            resolved_folder = os.path.abspath(doc_folder)
         elif self.definition_path and os.path.exists(self.definition_path):
             parent = os.path.dirname(os.path.abspath(self.definition_path))
-            candidate = os.path.join(os.path.dirname(parent), "documents")
-            if os.path.exists(candidate):
-                self.doc_folder = candidate
-            elif os.path.exists(os.path.join(parent, "documents")):
-                self.doc_folder = os.path.join(parent, "documents")
-            else:
-                self.doc_folder = parent
-        else:
-            self.doc_folder = os.getcwd()
+            for cand in [
+                os.path.join(os.path.dirname(parent), "documents"),
+                os.path.join(parent, "documents"),
+                os.path.join(parent, "..", "documents"),
+            ]:
+                if os.path.exists(cand):
+                    resolved_folder = os.path.abspath(cand)
+                    break
 
-        # Initialize Retriever using Agent's hyper-parameters
+        if not resolved_folder and getattr(self.definition, "corpus_directory", None):
+            raw_dir = self.definition.corpus_directory
+            if os.path.exists(raw_dir):
+                resolved_folder = os.path.abspath(raw_dir)
+            else:
+                # Portable recovery for paths saved on other hosts (e.g. /mount/src/forgeai vs /Users/pragya/...)
+                for marker in ["demos/", "generalization_test/", "outputs/"]:
+                    if marker in raw_dir:
+                        rel = raw_dir[raw_dir.index(marker):]
+                        if os.path.exists(rel):
+                            resolved_folder = os.path.abspath(rel)
+                            break
+
+        self.doc_folder = resolved_folder or os.path.abspath(doc_folder or os.getcwd())
+
+        # Strict Corpus Isolation: Only allow documents explicitly listed in the agent definition
+        allowed_docs = list(self.definition.indexed_documents or self.definition.document_references or [])
+        self.allowed_docs = [os.path.basename(d) for d in allowed_docs] if allowed_docs else None
+
+        # Initialize Retriever using Agent's hyper-parameters and source filter
         self.retriever = FAISSRetriever(
             embedding_model_name=self.definition.embedding_model,
             chunk_size=self.definition.chunk_size,
             chunk_overlap=self.definition.chunk_overlap,
             top_k=self.definition.top_k,
             similarity_threshold=self.definition.similarity_threshold,
+            allowed_sources=self.allowed_docs
         )
 
         # Index documents if folder exists
         if os.path.exists(self.doc_folder) and os.path.isdir(self.doc_folder):
-            self.retriever.index_directory(self.doc_folder)
+            raw_docs = DocumentLoader.load_directory(self.doc_folder)
+            if self.allowed_docs:
+                raw_docs = [d for d in raw_docs if os.path.basename(d.source) in self.allowed_docs]
+            self.retriever.index_documents(raw_docs)
 
     def _load_definition(self, path: str) -> AgentDefinition:
         """Load and validate AgentDefinition from a JSON file path."""
@@ -253,6 +274,8 @@ class GenericChatRunner:
             top_k=broad_top_k,
             threshold=broad_threshold
         )
+        if self.allowed_docs:
+            candidate_hits = [h for h in candidate_hits if os.path.basename(h.source) in self.allowed_docs]
 
         # 3. Execute authorized tools
         tool_results = self.run_tools_if_needed(user_query)
@@ -285,18 +308,24 @@ class GenericChatRunner:
             "that", "there", "these", "those", "each", "both", "document", "regulations", "policy",
             "tell", "explain", "describe", "provide", "information", "details", "procedure", "guidelines",
             "total", "standard", "annual", "plant", "company", "student", "components", "many", "much",
-            "production", "line", "directly", "active", "standard", "general", "rules"
+            "production", "line", "directly", "active", "standard", "general", "rules", "minimum", "maximum",
+            "sample", "size", "number", "level", "rate", "amount", "limit", "unit", "units",
+            "the", "for", "and", "are", "can", "may", "per", "any", "all", "our", "you", "your", "its",
+            "one", "two", "how", "often", "should", "will", "would", "could", "must", "who", "why"
         }
         distinctive_terms = [w.lower() for w in re.findall(r"\b[A-Za-z0-9_-]{3,}\b", user_query) if w.lower() not in stopwords]
 
-        # 5a. Direct Exclusion / Negative Scope Detection
+        # 5a. Direct Exclusion / Negative Scope Detection (evaluated line-by-line to prevent false-positives)
         exclusion_hit = None
         for h in candidate_hits:
-            content_lower = h.content.lower()
-            if any(phrase in content_lower for phrase in ["do not specify", "does not specify", "outside this manual", "outside scope", "not documented", "cannot answer"]):
-                if any(dt in content_lower for dt in distinctive_terms):
-                    exclusion_hit = h
-                    break
+            for line in h.content.split("\n"):
+                line_lower = line.lower()
+                if any(phrase in line_lower for phrase in ["do not specify", "does not specify", "outside this manual", "outside scope", "outside the scope", "not documented", "cannot answer"]):
+                    if any(dt in line_lower for dt in distinctive_terms):
+                        exclusion_hit = h
+                        break
+            if exclusion_hit:
+                break
 
         if exclusion_hit:
             filtered_hits = [exclusion_hit]
@@ -422,11 +451,37 @@ class GenericChatRunner:
         is_refusal = (
             "cannot answer" in response_text.lower()
             or "not authorized" in response_text.lower()
-            or ("outside" in response_text.lower() and "scope" in response_text.lower())
-            or "does not contain" in response_text.lower()
-            or "do not specify" in response_text.lower()
-            or "does not specify" in response_text.lower()
+            or ("outside" in response_text.lower() and any(w in response_text.lower() for w in ["scope", "manual", "verified"]))
+            or "[source: policy limitations]" in response_text.lower()
         )
+
+        # 12b. Strict Cross-Corpus Validation: Disallow citing documents belonging to other demos
+        if self.allowed_docs and not is_refusal:
+            has_alien_citation = False
+            for cite in citations:
+                cite_doc = re.search(r"\[Source:\s*([^,\]]+)", cite, re.IGNORECASE)
+                if cite_doc:
+                    doc_base = os.path.basename(cite_doc.group(1).strip())
+                    if not any(ad.lower() in doc_base.lower() for ad in self.allowed_docs) and "policy limitations" not in doc_base.lower():
+                        has_alien_citation = True
+                        break
+            if has_alien_citation:
+                refusal_msg = (
+                    f"{self.definition.output_contract.refusal_phrase or 'I cannot answer this question as it is outside my verified documentation scope.'} "
+                    f"[Source: Policy Limitations]"
+                )
+                active_history.append({"role": "user", "content": user_query})
+                active_history.append({"role": "assistant", "content": refusal_msg})
+                return ChatResponse(
+                    answer=refusal_msg,
+                    sources=[],
+                    citations=["[Source: Policy Limitations]"],
+                    tool_calls=tool_results,
+                    refused=True,
+                    contract_valid=True,
+                    contract_violations=[],
+                    history_length=len(active_history)
+                )
 
         # 13. Validate output contract
         contract_valid, violations = self.validate_output_contract(response_text, is_refusal)
