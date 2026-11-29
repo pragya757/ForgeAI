@@ -384,6 +384,11 @@ with st.sidebar:
         help="Choose a pre-configured domain or select Custom Agent Build to upload custom knowledge."
     )
 
+    if preset_choice == "Custom Agent Build":
+        st.info("📁 **Universal Custom Build:** Upload any PDF in Step 1 to extract requirements, synthesize benchmark test cases, and evaluate an agent from scratch.")
+    else:
+        st.caption("ℹ️ **Reference Preset:** Displays pre-evaluated benchmark results for this reference domain. To build a fresh agent from your own PDF, select 'Custom Agent Build' or upload a PDF in Step 1.")
+
     PRESETS = {
         "Demo 1: University Regulations Assistant": {
             "brief": "Create a University Regulations Assistant for Northbridge Institute of Technology that helps undergraduate and graduate students understand degree requirements, credit policies, grading schemes, academic standing, probation, appeals, attendance rules, graduation criteria, and codes of conduct using official university regulations manuals.",
@@ -824,6 +829,7 @@ with tabs[0]:
     with col_build1:
         with st.container(border=True):
             st.markdown("#### 📚 Knowledge Document Ingestion")
+            st.caption(r"Upload **any PDF or document**. ForgeAI operates as a universal factory: it reads your PDF, extracts requirements, generates $\ge 20$ benchmark evaluation cases directly from its text, runs the automated judge, and generates a grounded agent for the playground.")
 
             uploaded_files = st.file_uploader(
                 "Upload Custom Knowledge Documents (PDF, TXT, CSV, MD)",
