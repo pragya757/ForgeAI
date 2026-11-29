@@ -35,6 +35,14 @@ Given nothing more than:
 
 ForgeAI autonomously plans, verifies, generates, evaluates, diagnoses, optimizes, and packages a deployment-ready, domain-specialized AI agent—**without a single line of manual code modification**.
 
+---
+
+## 🎥 Project Demo
+
+[▶ Watch ForgeAI – Autonomous Agent Builder Demo](https://youtu.be/4cLZQcgNRIQ)
+
+---
+
 ### Core Value Proposition & Architectural Highlights
 - **100% Zero-Code Domain Portability:** The identical factory pipeline generates HR policy advisors, maritime procurement assistants, and university academic coordinators without changing factory source code or prompt templates.
 - **Evidence-Grounded Refusal Discipline:** The Groundability Guard maps user requirements against verified corpus evidence, strictly enforcing refusals for ungroundable topics and preventing ungrounded hallucinations.
